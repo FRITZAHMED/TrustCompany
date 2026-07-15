@@ -1,0 +1,60 @@
+/*-----------------------------------*\
+  #variable.css
+\*-----------------------------------*/
+
+/**
+ * Marelle - Logo Colors
+ */
+
+:root {
+
+  /**
+   * Logo Colors 
+   */
+
+  --primary: #1A2B6D;
+  --secondary: #FF8C58;
+  --accent: #FF6B7E;
+  
+  /* Legacy color names for compatibility */
+  --red-orange-color-wheel: #FF8C58;
+  --ultramarine-blue: #1A2B6D;
+  --lavender-blue: #a5b4fc;
+  --oxford-blue: #1A2B6D;
+  --light-gray: #d1d5db;
+  --sonic-silver: #6b7280;
+  --blue-crayola: #3b82f6;
+  --cultured: #f3f4f6;
+  --white: #ffffff;
+
+  /**
+   * typography 
+   */
+
+  --fs-1: 38px;
+  --fs-2: 35px;
+  --fs-3: 30px;
+  --fs-4: 22px;
+  --fs-5: 20px;
+  --fs-6: 15px;
+
+  --fw-5: 500;
+  --fw-6: 600;
+  --fw-7: 700;
+  --fw-8: 800;
+  --fw-9: 900;
+
+  /**
+   * spacing 
+   */
+
+  --px: 15px;
+  --py: 80px;
+
+  /**
+   * others 
+   */
+
+  --default-transition: 0.25s ease;
+
+}

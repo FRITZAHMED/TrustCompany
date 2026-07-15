@@ -1,0 +1,3520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Étudiant - Centre de Formation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar statique */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #3498db;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .logo span {
+            color: var(--primary-color);
+        }
+        
+        .nav-menu {
+            flex-grow: 1;
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: white;
+            border-left-color: var(--primary-color);
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .user-profile {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .user-info p {
+            font-size: 0.8rem;
+            color: #bdc3c7;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #bdc3c7;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            color: var(--accent-color);
+        }
+        
+        /* Main content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+        }
+        
+        .header {
+            height: var(--header-height);
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 99;
+            position: sticky;
+            top: 0;
+        }
+        
+        .header h2 {
+            color: var(--secondary-color);
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .notification {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Dashboard section */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .welcome-banner h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .stat-icon.enrolled {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .stat-icon.progress {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .stat-icon.completed {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+        }
+        
+        .stat-icon.score {
+            background-color: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+        
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .quick-actions {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .quick-actions h3 {
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .action-btn.success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .action-btn.warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .active-courses {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .active-courses h3 {
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+        
+        .courses-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .my-course-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s;
+        }
+        
+        .my-course-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .my-course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .my-course-title {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+        }
+        
+        .course-progress {
+            margin-bottom: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .course-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-outline-secondary {
+            background-color: white;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        /* My Courses section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .section-header h2 {
+            color: var(--secondary-color);
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Registration section */
+        .course-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+        
+        .course-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .course-item h3 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        .course-details {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .course-details i {
+            margin-right: 5px;
+        }
+        
+        /* Results section */
+        .results-summary {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-stat {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        
+        .result-stat .value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .result-stat.global-average .value {
+            color: var(--primary-color);
+        }
+        
+        .result-stat.success-rate .value {
+            color: var(--success-color);
+        }
+        
+        .result-stat.levels-completed .value {
+            color: var(--warning-color);
+        }
+        
+        .result-stat.hours-spent .value {
+            color: #9b59b6;
+        }
+        
+        .results-table {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-indicator {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-indicator.en.cours {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .status-indicator.terminé {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+        }
+        
+        /* Presentiel Courses Section */
+        .presentiel-course-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--warning-color);
+            transition: all 0.3s;
+        }
+        
+        .presentiel-course-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .presentiel-course-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        .course-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .meta-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .meta-item strong {
+            display: block;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .meta-item span {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .course-availability {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .availability-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .full {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Registration Table */
+        .payment-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .payment-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .payment-confirmed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        /* Learning Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .modal-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        
+        .learning-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .learning-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .learning-tab:hover {
+            color: var(--primary-color);
+        }
+        
+        .learning-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .lesson-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .lesson-section h4 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        .lesson-section ul, .lesson-section ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .lesson-section li {
+            margin-bottom: 8px;
+        }
+        
+        .lesson-completion {
+            background-color: rgba(46, 204, 113, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .exercise-item {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .exercise-question {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .exercise-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .exercise-option {
+            padding: 12px 15px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .exercise-option:hover {
+            background-color: #f0f7ff;
+            border-color: var(--primary-color);
+        }
+        
+        .exercise-option input {
+            margin-right: 10px;
+        }
+        
+        .question-result {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .correct-answer {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .incorrect-answer {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+        
+        .result-explanation {
+            background-color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .quiz-btn {
+            padding: 10px 20px;
+            background-color: var(--warning-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 10px;
+        }
+        
+        .final-exam-btn {
+            padding: 8px 15px;
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .completion-badge {
+            display: inline-block;
+            background-color: var(--success-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        
+        .next-level-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+        }
+        
+        /* Form Styles */
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+            
+            .header {
+                left: 70px;
+            }
+            
+            .logo h1 span {
+                display: block;
+                font-size: 0.9rem;
+            }
+            
+            .menu-item span {
+                display: none;
+            }
+            
+            .user-info {
+                display: none;
+            }
+            
+            .logout-btn {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 15px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .courses-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .filter-options {
+                flex-wrap: wrap;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+            
+            .meta-item {
+                min-width: 100%;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .course-meta {
+                flex-direction: column;
+            }
+        }
+        
+        .or{
+            color:orange;
+        }
+        .ro{
+            color: white;
+        }
+        
+        .marele img{
+            width: 30%;
+            height: auto;
+            margin: 30px;
+           position: relative;
+            align-items: center;
+            left: 40px;
+
+            
+        }
+      
+    </style>
+</head>
+<body>
+    <!-- Sidebar Statique -->
+    <div class="sidebar">
+        <div class="marele">
+            <img src="assets/images/Log.jpeg" alt="">
+
+        </div>
+        <div class="logo">
+            <strong class="or">EDUC</strong><strong class="ro">ATOR</strong>
+            <p>Centre de Formation</p>
+        </div>
+        
+        <div class="nav-menu">
+            <a href="#" class="menu-item active" data-target="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Tableau de bord</span>
+            </a>
+            <a href="#" class="menu-item" data-target="my-courses">
+                <i class="fas fa-book"></i>
+                <span>Mes cours</span>
+            </a>
+            <a href="#" class="menu-item" data-target="registration">
+                <i class="fas fa-user-plus"></i>
+                <span>Inscription aux cours</span>
+            </a>
+            <a href="#" class="menu-item" data-target="presentiel-courses">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Cours en présentiel</span>
+            </a>
+            <a href="#" class="menu-item" data-target="my-presentiel-registrations">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Mes inscriptions</span>
+            </a>
+            <a href="#" class="menu-item" data-target="results">
+                <i class="fas fa-chart-bar"></i>
+                <span>Mes résultats</span>
+            </a>
+        </div>
+        
+        <div class="user-profile">
+            <div class="user-avatar" id="userAvatarInitials">JD</div>
+            <div class="user-info">
+                <h4 id="userFullName">Jean Dupont</h4>
+                <p id="userRole">Étudiant</p>
+            </div>
+            <button class="logout-btn" id="logoutBtn" title="Déconnexion">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h2>Tableau de Bord Étudiant</h2>
+            <div class="header-actions">
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <div class="notification-badge">3</div>
+                </div>
+                <div class="current-date">
+                    <i class="far fa-calendar"></i>
+                    <span id="current-date">15 Janvier 2024</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <div class="welcome-banner">
+                    <h1 id="welcomeMessage">Bonjour, Jean !</h1>
+                    <p>Bienvenue sur votre tableau de bord d'apprentissage des langues. Continuez votre progression !</p>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon enrolled">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="enrolled-courses">3</h3>
+                            <p>Cours suivis</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon progress">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="in-progress-courses">2</h3>
+                            <p>Cours en cours</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon completed">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="completed-courses">1</h3>
+                            <p>Cours terminés</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon score">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="average-score">8.3/10</h3>
+                            <p>Moyenne générale</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h3>Actions rapides</h3>
+                    <div class="action-buttons">
+                        <button class="action-btn primary" id="quickSessionBtn">
+                            <i class="fas fa-play"></i>
+                            <span>Démarrer une session d'apprentissage</span>
+                        </button>
+                        <button class="action-btn success" id="quickRegisterBtn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>S'inscrire à un nouveau cours</span>
+                        </button>
+                        <button class="action-btn warning" id="quickResultsBtn">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Voir mes résultats</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="active-courses">
+                    <h3>Mes cours actifs</h3>
+                    <div class="courses-container" id="dashboard-courses">
+                        <!-- Les cartes de cours seront insérées ici par JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- My Courses Section -->
+            <div class="section" id="my-courses">
+                <div class="section-header">
+                    <h2>Mes Cours</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">Tous</button>
+                        <button class="filter-btn" data-filter="progress">En cours</button>
+                        <button class="filter-btn" data-filter="completed">Terminés</button>
+                    </div>
+                </div>
+                
+                <div class="courses-container" id="my-courses-list">
+                    <!-- Les cartes de cours seront insérées ici par JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Registration Section -->
+            <div class="section" id="registration">
+                <div class="section-header">
+                    <h2>Cours Disponibles</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-language="all">Toutes langues</button>
+                        <button class="filter-btn" data-language="Anglais">Anglais</button>
+                        <button class="filter-btn" data-language="Français">Français</button>
+                        <button class="filter-btn" data-language="Allemand">Allemand</button>
+                        <button class="filter-btn" data-language="Espagnol">Espagnol</button>
+                        <button class="filter-btn" data-language="Chinois">Chinois</button>
+                    </div>
+                </div>
+                
+                <div id="available-courses-list">
+                    <!-- Les cours disponibles seront insérés ici par JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Presentiel Courses Section -->
+            <div class="section" id="presentiel-courses">
+                <div class="section-header">
+                    <h2>Cours en Présentiel</h2>
+                    <button class="btn btn-primary" id="showRegistrationFormBtn">
+                        <i class="fas fa-user-plus"></i> S'inscrire à un cours
+                    </button>
+                </div>
+                
+                <div id="presentiel-courses-list">
+                    <!-- Les cours en présentiel seront insérés ici par JavaScript -->
+                </div>
+            </div>
+            
+            <!-- My Presentiel Registrations Section -->
+            <div class="section" id="my-presentiel-registrations">
+                <div class="section-header">
+                    <h2>Mes Inscriptions en Présentiel</h2>
+                </div>
+                
+                <div class="results-table">
+                    <table id="presentiel-registrations-table">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Professeur</th>
+                                <th>Salle</th>
+                                <th>Horaire</th>
+                                <th>Tarif</th>
+                                <th>Date d'inscription</th>
+                                <th>Statut Paiement</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="presentiel-registrations-body">
+                            <!-- Les inscriptions seront ajoutées dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info" style="background-color: #d1ecf1; color: #0c5460; padding: 15px; border-radius: 6px; margin-top: 20px; border-left: 5px solid #0c5460;">
+                    <h4 style="margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Informations importantes</h4>
+                    <ul style="margin-bottom: 0; padding-left: 20px;">
+                        <li>Le paiement doit être effectué au centre avant le début du cours</li>
+                        <li>Apportez une pièce d'identité lors de votre première séance</li>
+                        <li>Les places sont confirmées après réception du paiement</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="section" id="results">
+                <div class="section-header">
+                    <h2>Mes Résultats</h2>
+                </div>
+                
+                <div class="results-summary">
+                    <h3 style="margin-bottom: 20px;">Synthèse de mes performances</h3>
+                    <div class="results-stats">
+                        <div class="result-stat global-average">
+                            <div class="value" id="global-average">0%</div>
+                            <div class="label">Moyenne générale</div>
+                        </div>
+                        <div class="result-stat success-rate">
+                            <div class="value" id="success-rate">0%</div>
+                            <div class="label">Taux de réussite</div>
+                        </div>
+                        <div class="result-stat levels-completed">
+                            <div class="value" id="levels-completed">0</div>
+                            <div class="label">Niveaux validés</div>
+                        </div>
+                        <div class="result-stat hours-spent">
+                            <div class="value" id="hours-spent">0</div>
+                            <div class="label">Heures d'étude</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-table">
+                    <h3 style="margin-bottom: 20px;">Détail par cours</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Niveau</th>
+                                <th>Score Examen</th>
+                                <th>Statut</th>
+                                <th>Progression</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body">
+                            <!-- Les résultats seront insérés ici par JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Learning Modal -->
+    <div class="modal" id="learningModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="learningModalTitle">Apprentissage - Cours</h3>
+                <button class="close-modal" id="closeLearningModal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="learning-tabs">
+                    <button class="learning-tab active" data-tab="lesson">
+                        <i class="fas fa-book"></i> Leçon
+                    </button>
+                    <button class="learning-tab" data-tab="exercises">
+                        <i class="fas fa-question-circle"></i> Quiz
+                    </button>
+                    <button class="learning-tab" data-tab="evaluation">
+                        <i class="fas fa-graduation-cap"></i> Évaluation
+                    </button>
+                    <button class="learning-tab" data-tab="evolution">
+                        <i class="fas fa-chart-line"></i> Mon Évolution
+                    </button>
+                </div>
+                
+                <div class="tab-content active" id="lesson-tab">
+                    <div id="lessonContent">
+                        <!-- Le contenu de la leçon sera inséré ici -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="exercises-tab">
+                    <div id="exercisesContent">
+                        <!-- Les exercices seront insérés ici -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="evaluation-tab">
+                    <div id="evaluationContent">
+                        <h3 id="evaluationTitle">Évaluation Finale</h3>
+                        <p id="evaluationDescription">Cette évaluation déterminera si vous avez acquis les compétences nécessaires pour passer au niveau supérieur.</p>
+                        <div id="evaluationQuestions"></div>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" id="startEvaluationBtn">
+                                <i class="fas fa-play"></i> Commencer l'évaluation
+                            </button>
+                            <button class="btn btn-success" id="submitEvaluationBtn" style="display: none;">
+                                <i class="fas fa-paper-plane"></i> Soumettre l'évaluation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="evolution-tab">
+                    <div id="evolutionContent">
+                        <!-- L'évolution sera affichée ici -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Presentiel Registration Modal -->
+    <div class="modal" id="presentielRegistrationModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>Inscription au cours en présentiel</h3>
+                <button class="close-modal" id="closePresentielModal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="presentielRegistrationForm">
+                    <div class="form-group">
+                        <label for="courseSelect">Sélectionner un cours</label>
+                        <select id="courseSelect" class="form-control">
+                            <option value="">-- Choisir un cours --</option>
+                            <!-- Les options seront ajoutées dynamiquement -->
+                        </select>
+                    </div>
+                    
+                    <div id="courseDetails" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <h4 id="selectedCourseName"></h4>
+                        <div class="course-meta" style="margin: 10px 0; padding: 10px 0; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd;">
+                            <div class="meta-item">
+                                <strong>Professeur:</strong>
+                                <span id="selectedCourseTeacher"></span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Salle:</strong>
+                                <span id="selectedCourseRoom"></span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Horaire:</strong>
+                                <span id="selectedCourseSchedule"></span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Tarif:</strong>
+                                <span id="selectedCoursePrice"></span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Places disponibles:</strong>
+                                <span id="selectedCourseAvailable"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin: 25px 0 15px 0;">Informations personnelles</h4>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="firstName" style="display: block; margin-bottom: 5px;">Prénom</label>
+                            <input type="text" id="firstName" class="form-control" placeholder="Votre prénom" required>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="lastName" style="display: block; margin-bottom: 5px;">Nom</label>
+                            <input type="text" id="lastName" class="form-control" placeholder="Votre nom" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="votre@email.com" required>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="password" style="display: block; margin-bottom: 5px;">Mot de passe</label>
+                            <input type="password" id="password" class="form-control" placeholder="Créez un mot de passe" required>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="confirmPassword" style="display: block; margin-bottom: 5px;">Confirmation</label>
+                            <input type="password" id="confirmPassword" class="form-control" placeholder="Confirmez le mot de passe" required>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <input type="checkbox" id="terms" required>
+                        <label for="terms" style="margin-left: 8px;">
+                            J'accepte les conditions et comprends que le paiement s'effectue au centre de formation
+                        </label>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="btn btn-outline-secondary" id="cancelRegistrationBtn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">S'inscrire</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== GESTION DE LA SESSION UTILISATEUR ==========
+        let currentUser = {
+            id: null,
+            name: 'Jean Dupont',
+            email: 'jean@example.com',
+            role: 'student',
+            avatarInitials: 'JD'
+        };
+
+        // Récupérer les informations de l'utilisateur au chargement
+        function loadUserSession() {
+            fetch('./backend/get_user_session.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.authenticated) {
+                        currentUser.id = data.user_id;
+                        currentUser.name = data.user_name || 'Utilisateur';
+                        currentUser.email = data.user_email || 'email@example.com';
+                        currentUser.role = data.user_role || 'student';
+                        
+                        // Générer les initiales
+                        const names = currentUser.name.split(' ');
+                        currentUser.avatarInitials = (names[0] ? names[0][0] : 'U') + (names[1] ? names[1][0] : 'S');
+                        
+                        updateUIWithUserData();
+                    } else {
+                        // Rediriger vers login si pas authentifié
+                        window.location.href = './login.php';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la récupération des données:', error);
+                    // Fallback depuis sessionStorage
+                    const storedName = sessionStorage.getItem('user_name');
+                    const storedEmail = sessionStorage.getItem('user_email');
+                    if (storedName) {
+                        currentUser.name = storedName;
+                        currentUser.email = storedEmail || 'email@example.com';
+                        const names = currentUser.name.split(' ');
+                        currentUser.avatarInitials = (names[0] ? names[0][0] : 'U') + (names[1] ? names[1][0] : 'S');
+                        updateUIWithUserData();
+                    }
+                });
+        }
+
+        // Mettre à jour l'interface avec les données de l'utilisateur
+        function updateUIWithUserData() {
+            // Mise à jour sidebar
+            document.getElementById('userAvatarInitials').textContent = currentUser.avatarInitials;
+            document.getElementById('userFullName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'student' ? 'Étudiant' : (currentUser.role === 'teacher' ? 'Enseignant' : 'Admin');
+            
+            // Mise à jour du message d'accueil
+            const firstName = currentUser.name.split(' ')[0];
+            document.getElementById('welcomeMessage').textContent = `Bonjour, ${firstName} !`;
+        }
+
+        // Charger les données au chargement de la page
+        document.addEventListener('DOMContentLoaded', loadUserSession);
+
+        // ========== DONNÉES ET FONCTIONS EXISTANTES ==========
+        
+        // Données des cours disponibles avec tous les niveaux
+        const availableCourses = [
+            // Anglais - tous niveaux
+            { id: 101, name: "Anglais Débutant", description: "Apprenez les bases de l'anglais avec des leçons interactives", duration: "8 semaines", level: "Débutant", instructor: "Prof. Wilson", price: "Gratuit", language: "Anglais", nextLevelId: 102 },
+            { id: 102, name: "Anglais Intermédiaire", description: "Améliorez votre anglais pour la communication quotidienne", duration: "10 semaines", level: "Intermédiaire", instructor: "Prof. Johnson", price: "Gratuit", language: "Anglais", nextLevelId: 103 },
+            { id: 103, name: "Anglais Avancé", description: "Maîtrisez l'anglais pour des situations professionnelles", duration: "12 semaines", level: "Avancé", instructor: "Prof. Anderson", price: "Gratuit", language: "Anglais", nextLevelId: null },
+            
+            // Français - tous niveaux
+            { id: 201, name: "Français Débutant", description: "Apprenez les bases du français avec des leçons interactives", duration: "8 semaines", level: "Débutant", instructor: "Prof. Dupont", price: "Gratuit", language: "Français", nextLevelId: 202 },
+            { id: 202, name: "Français Intermédiaire", description: "Améliorez votre français pour la communication quotidienne", duration: "10 semaines", level: "Intermédiaire", instructor: "Prof. Martin", price: "Gratuit", language: "Français", nextLevelId: 203 },
+            { id: 203, name: "Français Avancé", description: "Maîtrisez le français pour des situations professionnelles", duration: "12 semaines", level: "Avancé", instructor: "Prof. Lefebvre", price: "Gratuit", language: "Français", nextLevelId: null },
+            
+            // Allemand - tous niveaux
+            { id: 301, name: "Allemand Débutant", description: "Apprenez les bases de l'allemand avec des leçons interactives", duration: "8 semaines", level: "Débutant", instructor: "Prof. Schmidt", price: "Gratuit", language: "Allemand", nextLevelId: 302 },
+            { id: 302, name: "Allemand Intermédiaire", description: "Améliorez votre allemand pour la communication quotidienne", duration: "10 semaines", level: "Intermédiaire", instructor: "Prof. Müller", price: "Gratuit", language: "Allemand", nextLevelId: 303 },
+            { id: 303, name: "Allemand Avancé", description: "Maîtrisez l'allemand pour des situations professionnelles", duration: "12 semaines", level: "Avancé", instructor: "Prof. Fischer", price: "Gratuit", language: "Allemand", nextLevelId: null },
+            
+            // Espagnol - tous niveaux
+            { id: 401, name: "Espagnol Débutant", description: "Apprenez les bases de l'espagnol avec des leçons interactives", duration: "8 semaines", level: "Débutant", instructor: "Prof. Garcia", price: "Gratuit", language: "Espagnol", nextLevelId: 402 },
+            { id: 402, name: "Espagnol Intermédiaire", description: "Améliorez votre espagnol pour la communication quotidienne", duration: "10 semaines", level: "Intermédiaire", instructor: "Prof. Rodriguez", price: "Gratuit", language: "Espagnol", nextLevelId: 403 },
+            { id: 403, name: "Espagnol Avancé", description: "Maîtrisez l'espagnol pour des situations professionnelles", duration: "12 semaines", level: "Avancé", instructor: "Prof. Lopez", price: "Gratuit", language: "Espagnol", nextLevelId: null },
+            
+            // Chinois - tous niveaux
+            { id: 501, name: "Chinois Débutant", description: "Apprenez les bases du chinois avec des leçons interactives", duration: "10 semaines", level: "Débutant", instructor: "Prof. Wang", price: "Gratuit", language: "Chinois", nextLevelId: 502 },
+            { id: 502, name: "Chinois Intermédiaire", description: "Améliorez votre chinois pour la communication quotidienne", duration: "12 semaines", level: "Intermédiaire", instructor: "Prof. Li", price: "Gratuit", language: "Chinois", nextLevelId: 503 },
+            { id: 503, name: "Chinois Avancé", description: "Maîtrisez le chinois pour des situations professionnelles", duration: "14 semaines", level: "Avancé", instructor: "Prof. Zhang", price: "Gratuit", language: "Chinois", nextLevelId: null }
+        ];
+
+        // Données des cours en présentiel
+        const presentielCourses = [
+            {
+                id: 1001,
+                name: "Anglais des Affaires",
+                description: "Perfectionnez votre anglais professionnel pour les réunions, présentations et négociations",
+                teacher: "Dr. Sarah Johnson",
+                experience: "10 ans d'expérience",
+                room: "Salle 102",
+                location: "Centre de formation principal",
+                schedule: "Lundi et Mercredi, 18h00-20h00",
+                startDate: "01 Février 2024",
+                price: "25000FCFA",
+                enrolled: 12,
+                capacity: 20,
+                level: "Intermédiaire à Avancé"
+            },
+            {
+                id: 1002,
+                name: "Conversation Espagnol",
+                description: "Pratiquez l'espagnol conversationnel dans des situations réelles",
+                teacher: "Prof. Carlos Martinez",
+                experience: "8 ans d'expérience",
+                room: "Salle 201",
+                location: "Centre de formation principal",
+                schedule: "Mardi et Jeudi, 17h30-19h30",
+                startDate: "05 Février 2024",
+                price: "25000 FCFA",
+                enrolled: 8,
+                capacity: 20,
+                level: "Tous niveaux"
+            },
+            {
+                id: 1003,
+                name: "Français des Affaires",
+                description: "Maîtrisez le français professionnel pour le milieu des affaires",
+                teacher: "Mme. Sophie Dubois",
+                experience: "12 ans d'expérience",
+                room: "Salle 105",
+                location: "Centre de formation annexe",
+                schedule: "Lundi et Vendredi, 19h00-21h00",
+                startDate: "10 Février 2024",
+                price: "25000 FCFA",
+                enrolled: 10,
+                capacity: 20,
+                level: "Intermédiaire"
+            },
+            {
+                id: 1004,
+                name: "Allemand Intensif",
+                description: "Cours accéléré d'allemand pour une progression rapide",
+                teacher: "Prof. Hans Müller",
+                experience: "15 ans d'expérience",
+                room: "Salle 303",
+                location: "Centre de formation principal",
+                schedule: "Samedi, 9h00-13h00",
+                startDate: "03 Février 2024",
+                price: "25000 FCFA",
+                enrolled: 6,
+                capacity: 20,
+                level: "Débutant"
+            },
+            {
+                id: 1005,
+                name: "Préparation TOEFL/TOEIC",
+                description: "Préparation aux examens officiels d'anglais",
+                teacher: "Prof. Emily Wilson",
+                experience: "7 ans d'expérience",
+                room: "Salle 205",
+                location: "Centre de formation principal",
+                schedule: "Mercredi et Vendredi, 18h30-20h30",
+                startDate: "15 Février 2024",
+                price: "25000 FCFA",
+                enrolled: 14,
+                capacity: 20,
+                level: "Avancé"
+            }
+        ];
+
+        // Contenu des cours en ligne
+        const courseContent = {
+            "Anglais Débutant": {
+                lesson: `
+                    <div class="lesson-section">
+                        <h4>Leçon 1: Les Salutations</h4>
+                        <p>Dans cette leçon, vous apprendrez les salutations de base en anglais.</p>
+                        <h5>Vocabulaire:</h5>
+                        <ul>
+                            <li><strong>Hello</strong> - Bonjour</li>
+                            <li><strong>Good morning</strong> - Bonjour (matin)</li>
+                            <li><strong>Good afternoon</strong> - Bonjour (après-midi)</li>
+                            <li><strong>Good evening</strong> - Bonsoir</li>
+                            <li><strong>Goodbye</strong> - Au revoir</li>
+                            <li><strong>How are you?</strong> - Comment allez-vous?</li>
+                            <li><strong>I'm fine, thank you</strong> - Je vais bien, merci</li>
+                        </ul>
+                        <h5>Grammaire:</h5>
+                        <p>Le verbe "to be" (être) au présent:</p>
+                        <ul>
+                            <li>I am (je suis)</li>
+                            <li>You are (tu es/vous êtes)</li>
+                            <li>He/She/It is (il/elle/on est)</li>
+                            <li>We are (nous sommes)</li>
+                            <li>They are (ils/elles sont)</li>
+                        </ul>
+                    </div>
+                    <div class="lesson-section">
+                        <h4>Leçon 2: Présentations</h4>
+                        <p>Apprenez à vous présenter et à poser des questions simples.</p>
+                        <h5>Expressions utiles:</h5>
+                        <ul>
+                            <li><strong>What's your name?</strong> - Comment vous appelez-vous?</li>
+                            <li><strong>My name is...</strong> - Je m'appelle...</li>
+                            <li><strong>Where are you from?</strong> - D'où venez-vous?</li>
+                            <li><strong>I'm from France</strong> - Je viens de France</li>
+                            <li><strong>Nice to meet you</strong> - Enchanté</li>
+                        </ul>
+                        <h5>Exercice:</h5>
+                        <p>Complétez la conversation:</p>
+                        <p>Person A: Hello! What's your name?<br>
+                           Person B: ______ name is Maria.<br>
+                           Person A: Nice to meet you, Maria. Where ______ you from?<br>
+                           Person B: I ______ from Spain.</p>
+                    </div>
+                    <div class="lesson-section">
+                        <h4>Leçon 3: Les Nombres</h4>
+                        <p>Apprenez les nombres de 1 à 100 en anglais.</p>
+                        <h5>Les nombres de 1 à 20:</h5>
+                        <ul>
+                            <li>1 - one, 2 - two, 3 - three, 4 - four, 5 - five</li>
+                            <li>6 - six, 7 - seven, 8 - eight, 9 - nine, 10 - ten</li>
+                            <li>11 - eleven, 12 - twelve, 13 - thirteen, 14 - fourteen, 15 - fifteen</li>
+                            <li>16 - sixteen, 17 - seventeen, 18 - eighteen, 19 - nineteen, 20 - twenty</li>
+                        </ul>
+                        <h5>Exercice:</h5>
+                        <p>Écrivez ces nombres en lettres:</p>
+                        <p>7 = ______, 12 = ______, 15 = ______, 20 = ______</p>
+                    </div>
+                    <div class="lesson-completion">
+                        <h4>Vous avez terminé la leçon !</h4>
+                        <p>Bravo ! Vous avez complété toutes les leçons de ce module.</p>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" id="markLessonComplete">
+                                <i class="fas fa-check-circle"></i> Marquer comme terminé
+                            </button>
+                            <button class="quiz-btn" id="goToQuiz">
+                                <i class="fas fa-question-circle"></i> Passer au Quiz
+                            </button>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    {
+                        question: "Comment dit-on 'Bonjour' en anglais?",
+                        options: ["Goodbye", "Hello", "Thank you", "Please"],
+                        correct: 1,
+                        explanation: "'Hello' est la traduction correcte de 'Bonjour'."
+                    },
+                    {
+                        question: "Complétez: 'My name ______ John.'",
+                        options: ["am", "is", "are", "be"],
+                        correct: 1,
+                        explanation: "Avec 'My name' on utilise 'is': My name is John."
+                    },
+                    {
+                        question: "Quelle est la traduction de 'Je viens de France'?",
+                        options: ["I am from France", "I have France", "I go to France", "I like France"],
+                        correct: 0,
+                        explanation: "'I am from France' est la traduction correcte."
+                    },
+                    {
+                        question: "Comment dit-on 'au revoir' en anglais?",
+                        options: ["Hello", "Good morning", "Goodbye", "How are you"],
+                        correct: 2,
+                        explanation: "'Goodbye' signifie 'au revoir'."
+                    },
+                    {
+                        question: "Quel est le nombre '12' en anglais?",
+                        options: ["Ten", "Eleven", "Twelve", "Thirteen"],
+                        correct: 2,
+                        explanation: "'Twelve' est le nombre 12 en anglais."
+                    }
+                ],
+                evaluation: [
+                    {
+                        question: "Traduisez: 'Bonjour, comment allez-vous?'",
+                        options: ["Hello, how are you?", "Goodbye, how are you?", "Hello, what's your name?", "Hello, where are you from?"],
+                        correct: 0,
+                        explanation: "'Hello, how are you?' est la traduction correcte."
+                    },
+                    {
+                        question: "Complétez: 'She ______ a teacher.'",
+                        options: ["am", "is", "are", "be"],
+                        correct: 1,
+                        explanation: "Avec 'She' on utilise 'is': She is a teacher."
+                    },
+                    {
+                        question: "Quelle phrase est correcte?",
+                        options: ["I am from Paris", "I is from Paris", "I are from Paris", "I from Paris"],
+                        correct: 0,
+                        explanation: "'I am from Paris' est grammaticalement correct."
+                    },
+                    {
+                        question: "Comment demande-t-on 'Quel âge avez-vous?' en anglais?",
+                        options: ["What's your name?", "How old are you?", "Where are you from?", "How are you?"],
+                        correct: 1,
+                        explanation: "'How old are you?' est la façon de demander l'âge."
+                    },
+                    {
+                        question: "Quel est le nombre '15' en anglais?",
+                        options: ["Five", "Fifteen", "Fifty", "Five-teen"],
+                        correct: 1,
+                        explanation: "'Fifteen' est le nombre 15."
+                    },
+                    {
+                        question: "Traduisez: 'Enchanté de vous rencontrer'",
+                        options: ["Good to meet you", "Nice to meet you", "Happy to meet you", "Pleased to meet you"],
+                        correct: 1,
+                        explanation: "'Nice to meet you' est l'expression la plus courante."
+                    },
+                    {
+                        question: "Complétez: 'They ______ students.'",
+                        options: ["am", "is", "are", "be"],
+                        correct: 2,
+                        explanation: "Avec 'They' on utilise 'are': They are students."
+                    },
+                    {
+                        question: "Comment dit-on 'merci' en anglais?",
+                        options: ["Please", "Thank you", "Sorry", "Excuse me"],
+                        correct: 1,
+                        explanation: "'Thank you' signifie 'merci'."
+                    },
+                    {
+                        question: "Quelle heure est-il si on dit 'It's three o'clock'?",
+                        options: ["1:00", "2:00", "3:00", "4:00"],
+                        correct: 2,
+                        explanation: "'Three o'clock' signifie 3 heures."
+                    },
+                    {
+                        question: "Comment dit-on 's'il vous plaît' en anglais?",
+                        options: ["Thank you", "Please", "Sorry", "Hello"],
+                        correct: 1,
+                        explanation: "'Please' signifie 's'il vous plaît'."
+                    }
+                ]
+            },
+            "Français Débutant": {
+                lesson: `
+                    <div class="lesson-section">
+                        <h4>Leçon 1: Salutations et Présentations</h4>
+                        <p>Apprenez les bases pour saluer et vous présenter en français.</p>
+                        <h5>Vocabulaire:</h5>
+                        <ul>
+                            <li><strong>Bonjour</strong> - Bonjour</li>
+                            <li><strong>Bonsoir</strong> - Bonsoir</li>
+                            <li><strong>Au revoir</strong> - Au revoir</li>
+                            <li><strong>Comment allez-vous?</strong> - Comment allez-vous?</li>
+                            <li><strong>Je vais bien, merci</strong> - Je vais bien, merci</li>
+                            <li><strong>Et vous?</strong> - Et vous?</li>
+                        </ul>
+                        <h5>Grammaire:</h5>
+                        <p>Le verbe "être" au présent:</p>
+                        <ul>
+                            <li>Je suis (I am)</li>
+                            <li>Tu es (You are - informal)</li>
+                            <li>Il/Elle est (He/She is)</li>
+                            <li>Nous sommes (We are)</li>
+                            <li>Vous êtes (You are - formal/plural)</li>
+                            <li>Ils/Elles sont (They are)</li>
+                        </ul>
+                    </div>
+                    <div class="lesson-section">
+                        <h4>Leçon 2: Articles et Noms</h4>
+                        <p>Apprenez les articles et les noms de base en français.</p>
+                        <h5>Articles définis:</h5>
+                        <ul>
+                            <li><strong>le</strong> (masculin) - le livre (the book)</li>
+                            <li><strong>la</strong> (féminin) - la table (the table)</li>
+                            <li><strong>les</strong> (pluriel) - les livres (the books)</li>
+                        </ul>
+                        <h5>Articles indéfinis:</h5>
+                        <ul>
+                            <li><strong>un</strong> (masculin) - un livre (a book)</li>
+                            <li><strong>une</strong> (féminin) - une table (a table)</li>
+                            <li><strong>des</strong> (pluriel) - des livres (some books)</li>
+                        </ul>
+                        <h5>Exercice:</h5>
+                        <p>Complétez avec le bon article:</p>
+                        <p>______ livre (le/un), ______ chaise (la/une), ______ stylos (les/des)</p>
+                    </div>
+                    <div class="lesson-completion">
+                        <h4>Vous avez terminé la leçon !</h4>
+                        <p>Bravo ! Vous avez complété toutes les leçons de ce module.</p>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" id="markLessonComplete">
+                                <i class="fas fa-check-circle"></i> Marquer comme terminé
+                            </button>
+                            <button class="quiz-btn" id="goToQuiz">
+                                <i class="fas fa-question-circle"></i> Passer au Quiz
+                            </button>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    {
+                        question: "Comment dit-on 'Good morning' en français?",
+                        options: ["Bonsoir", "Au revoir", "Bonjour", "Bonne nuit"],
+                        correct: 2,
+                        explanation: "'Bonjour' est utilisé pour dire 'Good morning'."
+                    },
+                    {
+                        question: "Complétez: 'Je ______ français.'",
+                        options: ["suis", "es", "est", "sommes"],
+                        correct: 0,
+                        explanation: "Avec 'Je' on utilise 'suis': Je suis français."
+                    },
+                    {
+                        question: "Quel est l'article défini féminin?",
+                        options: ["le", "la", "les", "un"],
+                        correct: 1,
+                        explanation: "'la' est l'article défini féminin."
+                    },
+                    {
+                        question: "Comment dit-on 'thank you' en français?",
+                        options: ["S'il vous plaît", "Merci", "Excusez-moi", "De rien"],
+                        correct: 1,
+                        explanation: "'Merci' signifie 'thank you'."
+                    },
+                    {
+                        question: "Complétez: '______ table (une/la)'",
+                        options: ["Une", "La", "Le", "Les"],
+                        correct: 0,
+                        explanation: "'Une table' signifie 'a table'."
+                    }
+                ],
+                evaluation: [
+                    {
+                        question: "Traduisez: 'Hello, how are you?' en français",
+                        options: ["Bonjour, comment allez-vous?", "Bonsoir, comment allez-vous?", "Au revoir, comment allez-vous?", "Bonjour, quel est votre nom?"],
+                        correct: 0,
+                        explanation: "'Bonjour, comment allez-vous?' est la traduction correcte."
+                    },
+                    {
+                        question: "Complétez: 'Nous ______ étudiants.'",
+                        options: ["suis", "es", "est", "sommes"],
+                        correct: 3,
+                        explanation: "Avec 'Nous' on utilise 'sommes': Nous sommes étudiants."
+                    },
+                    {
+                        question: "Quel est l'article indéfini masculin?",
+                        options: ["le", "la", "un", "une"],
+                        correct: 2,
+                        explanation: "'un' est l'article indéfini masculin."
+                    },
+                    {
+                        question: "Comment dit-on 'please' en français?",
+                        options: ["Merci", "S'il vous plaît", "Excusez-moi", "De rien"],
+                        correct: 1,
+                        explanation: "'S'il vous plaît' signifie 'please'."
+                    },
+                    {
+                        question: "Complétez: '______ livres (les/des)'",
+                        options: ["Les", "Des", "Le", "La"],
+                        correct: 0,
+                        explanation: "'Les livres' signifie 'the books'."
+                    }
+                ]
+            },
+            "Allemand Débutant": {
+                lesson: `
+                    <div class="lesson-section">
+                        <h4>Leçon 1: Salutations et Présentations</h4>
+                        <p>Apprenez les bases pour saluer et vous présenter en allemand.</p>
+                        <h5>Vocabulaire:</h5>
+                        <ul>
+                            <li><strong>Guten Tag</strong> - Bonjour</li>
+                            <li><strong>Guten Morgen</strong> - Bonjour (matin)</li>
+                            <li><strong>Guten Abend</strong> - Bonsoir</li>
+                            <li><strong>Auf Wiedersehen</strong> - Au revoir</li>
+                            <li><strong>Wie geht es Ihnen?</strong> - Comment allez-vous?</li>
+                            <li><strong>Mir geht es gut, danke</strong> - Je vais bien, merci</li>
+                        </ul>
+                        <h5>Grammaire:</h5>
+                        <p>Le verbe "sein" (être) au présent:</p>
+                        <ul>
+                            <li>Ich bin (Je suis)</li>
+                            <li>Du bist (Tu es)</li>
+                            <li>Er/Sie/Es ist (Il/Elle/On est)</li>
+                            <li>Wir sind (Nous sommes)</li>
+                            <li>Ihr seid (Vous êtes - pluriel informel)</li>
+                            <li>Sie sind (Vous êtes - formel)</li>
+                        </ul>
+                    </div>
+                    <div class="lesson-section">
+                        <h4>Leçon 2: Articles et Noms</h4>
+                        <p>Apprenez les articles et les noms de base en allemand.</p>
+                        <h5>Articles définis:</h5>
+                        <ul>
+                            <li><strong>der</strong> (masculin) - der Mann (l'homme)</li>
+                            <li><strong>die</strong> (féminin) - die Frau (la femme)</li>
+                            <li><strong>das</strong> (neutre) - das Kind (l'enfant)</li>
+                            <li><strong>die</strong> (pluriel) - die Männer (les hommes)</li>
+                        </ul>
+                        <h5>Exercice:</h5>
+                        <p>Trouvez le bon article:</p>
+                        <p>______ Buch (le livre), ______ Frau (la femme), ______ Haus (la maison)</p>
+                    </div>
+                    <div class="lesson-completion">
+                        <h4>Vous avez terminé la leçon !</h4>
+                        <p>Bravo ! Vous avez complété toutes les leçons de ce module.</p>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" id="markLessonComplete">
+                                <i class="fas fa-check-circle"></i> Marquer comme terminé
+                            </button>
+                            <button class="quiz-btn" id="goToQuiz">
+                                <i class="fas fa-question-circle"></i> Passer au Quiz
+                            </button>
+                        </div>
+                    </div>
+                `,
+                quiz: [
+                    {
+                        question: "Comment dit-on 'Bonjour' en allemand?",
+                        options: ["Auf Wiedersehen", "Guten Tag", "Guten Abend", "Danke"],
+                        correct: 1,
+                        explanation: "'Guten Tag' est la salutation standard."
+                    },
+                    {
+                        question: "Complétez: 'Ich ______ Student.'",
+                        options: ["bin", "bist", "ist", "sind"],
+                        correct: 0,
+                        explanation: "Avec 'Ich' on utilise 'bin': Ich bin Student."
+                    },
+                    {
+                        question: "Quel est l'article défini féminin en allemand?",
+                        options: ["der", "die", "das", "den"],
+                        correct: 1,
+                        explanation: "'die' est l'article défini féminin."
+                    },
+                    {
+                        question: "Comment dit-on 'merci' en allemand?",
+                        options: ["Bitte", "Danke", "Entschuldigung", "Hallo"],
+                        correct: 1,
+                        explanation: "'Danke' signifie 'merci'."
+                    },
+                    {
+                        question: "Complétez: '______ Buch (le livre)'",
+                        options: ["der", "die", "das", "den"],
+                        correct: 2,
+                        explanation: "'Buch' est neutre, donc 'das Buch'."
+                    }
+                ],
+                evaluation: [
+                    {
+                        question: "Traduisez: 'Hello, how are you?' en allemand",
+                        options: ["Guten Tag, wie geht es Ihnen?", "Auf Wiedersehen, wie geht es Ihnen?", "Guten Abend, wie geht es Ihnen?", "Guten Tag, was ist Ihr Name?"],
+                        correct: 0,
+                        explanation: "'Guten Tag, wie geht es Ihnen?' est la traduction correcte."
+                    },
+                    {
+                        question: "Complétez: 'Wir ______ Freunde.'",
+                        options: ["bin", "bist", "ist", "sind"],
+                        correct: 3,
+                        explanation: "Avec 'Wir' on utilise 'sind': Wir sind Freunde."
+                    },
+                    {
+                        question: "Quel est l'article défini masculin en allemand?",
+                        options: ["der", "die", "das", "den"],
+                        correct: 0,
+                        explanation: "'der' est l'article défini masculin."
+                    },
+                    {
+                        question: "Comment dit-on 'please' en allemand?",
+                        options: ["Danke", "Bitte", "Entschuldigung", "Hallo"],
+                        correct: 1,
+                        explanation: "'Bitte' signifie 'please'."
+                    },
+                    {
+                        question: "Complétez: '______ Frau (la femme)'",
+                        options: ["der", "die", "das", "den"],
+                        correct: 1,
+                        explanation: "'Frau' est féminin, donc 'die Frau'."
+                    }
+                ]
+            }
+        };
+
+        // Données des cours de l'étudiant
+        let studentCourses = [
+            {
+                id: 101,
+                name: "Anglais Débutant",
+                enrolled: true,
+                currentLevel: "débutant",
+                progress: 0,
+                status: "en cours",
+                lastAccessed: "2024-01-15",
+                finalExamCompleted: false,
+                finalExamScore: 0,
+                language: "Anglais",
+                lessonCompleted: false,
+                quizCompleted: false
+            },
+            {
+                id: 201,
+                name: "Français Débutant",
+                enrolled: true,
+                currentLevel: "débutant",
+                progress: 30,
+                status: "en cours",
+                lastAccessed: "2024-01-10",
+                finalExamCompleted: false,
+                finalExamScore: 0,
+                language: "Français",
+                lessonCompleted: false,
+                quizCompleted: false
+            },
+            {
+                id: 301,
+                name: "Allemand Débutant",
+                enrolled: true,
+                currentLevel: "débutant",
+                progress: 100,
+                status: "terminé",
+                lastAccessed: "2023-12-20",
+                finalExamCompleted: true,
+                finalExamScore: 85,
+                language: "Allemand",
+                lessonCompleted: true,
+                quizCompleted: true
+            }
+        ];
+
+        // Données des inscriptions en présentiel
+        let presentielRegistrations = [
+            {
+                id: 1,
+                courseId: 1001,
+                studentName: "Jean Dupont",
+                studentEmail: "jean.dupont@email.com",
+                registrationDate: "26/01/2024",
+                paymentStatus: "En attente",
+                paymentMethod: "Au centre"
+            }
+        ];
+
+        // Résultats de l'étudiant
+        let studentResults = [
+            {
+                courseId: 101,
+                courseName: "Anglais Débutant",
+                level: "débutant",
+                score: 0,
+                status: "en cours",
+                progress: 0,
+                exercisesCompleted: 0,
+                totalExercises: 0,
+                finalExamScore: 0,
+                finalExamAnswers: [],
+                language: "Anglais"
+            },
+            {
+                courseId: 201,
+                courseName: "Français Débutant",
+                level: "débutant",
+                score: 7.5,
+                status: "en cours",
+                progress: 30,
+                exercisesCompleted: 8,
+                totalExercises: 30,
+                finalExamScore: 0,
+                finalExamAnswers: [],
+                language: "Français"
+            },
+            {
+                courseId: 301,
+                courseName: "Allemand Débutant",
+                level: "débutant",
+                score: 9.0,
+                status: "terminé",
+                progress: 100,
+                exercisesCompleted: 20,
+                totalExercises: 20,
+                finalExamScore: 85,
+                finalExamAnswers: [
+                    { questionIndex: 0, userAnswer: 2, correctAnswer: 0, isCorrect: false },
+                    { questionIndex: 1, userAnswer: 1, correctAnswer: 1, isCorrect: true },
+                    { questionIndex: 2, userAnswer: 0, correctAnswer: 0, isCorrect: true }
+                ],
+                language: "Allemand"
+            }
+        ];
+
+        // Variables globales
+        let currentCourse = null;
+        let currentTab = "lesson";
+        let exerciseAnswers = [];
+        let evaluationAnswers = [];
+        let currentCourseData = null;
+
+        // Éléments DOM
+        const menuItems = document.querySelectorAll('.menu-item');
+        const sections = document.querySelectorAll('.section');
+        const quickSessionBtn = document.getElementById('quickSessionBtn');
+        const quickRegisterBtn = document.getElementById('quickRegisterBtn');
+        const quickResultsBtn = document.getElementById('quickResultsBtn');
+        const learningModal = document.getElementById('learningModal');
+        const closeLearningModal = document.getElementById('closeLearningModal');
+        const learningTabs = document.querySelectorAll('.learning-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const startEvaluationBtn = document.getElementById('startEvaluationBtn');
+        const submitEvaluationBtn = document.getElementById('submitEvaluationBtn');
+        const showRegistrationFormBtn = document.getElementById('showRegistrationFormBtn');
+        const presentielRegistrationModal = document.getElementById('presentielRegistrationModal');
+        const closePresentielModal = document.getElementById('closePresentielModal');
+        const cancelRegistrationBtn = document.getElementById('cancelRegistrationBtn');
+        const presentielRegistrationForm = document.getElementById('presentielRegistrationForm');
+        const courseSelect = document.getElementById('courseSelect');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mettre à jour la date courante
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('fr-FR', options);
+            
+            updateDashboard();
+            renderMyCourses();
+            renderAvailableCourses();
+            renderResults();
+            renderPresentielCourses();
+            renderPresentielRegistrations();
+            
+            // Remplir la liste déroulante des cours en présentiel
+            if (courseSelect) {
+                presentielCourses.forEach(course => {
+                    if (course.enrolled < course.capacity) {
+                        const option = document.createElement('option');
+                        option.value = course.id;
+                        option.textContent = `${course.name} - ${course.teacher} - ${course.schedule} - ${course.price}`;
+                        courseSelect.appendChild(option);
+                    }
+                });
+            }
+            
+            // Navigation
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === target) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Quick actions
+            quickSessionBtn.addEventListener('click', () => showSection('my-courses'));
+            quickRegisterBtn.addEventListener('click', () => showSection('registration'));
+            quickResultsBtn.addEventListener('click', () => showSection('results'));
+            
+            // Learning modal
+            closeLearningModal.addEventListener('click', closeLearningModalFunc);
+            
+            // Learning tabs
+            learningTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchLearningTab(tabName);
+                });
+            });
+            
+            // Evaluation buttons
+            startEvaluationBtn.addEventListener('click', startEvaluation);
+            submitEvaluationBtn.addEventListener('click', submitEvaluation);
+            
+            // Filtres
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter') || this.getAttribute('data-language');
+                    
+                    if (this.hasAttribute('data-filter')) {
+                        filterCourses(filter);
+                    } else if (this.hasAttribute('data-language')) {
+                        filterAvailableCourses(filter);
+                    }
+                });
+            });
+            
+            // Présentiel registration
+            if (showRegistrationFormBtn) {
+                showRegistrationFormBtn.addEventListener('click', openPresentielRegistrationModal);
+            }
+            
+            if (closePresentielModal) {
+                closePresentielModal.addEventListener('click', () => {
+                    presentielRegistrationModal.style.display = 'none';
+                });
+            }
+            
+            if (cancelRegistrationBtn) {
+                cancelRegistrationBtn.addEventListener('click', () => {
+                    presentielRegistrationModal.style.display = 'none';
+                    presentielRegistrationForm.reset();
+                    document.getElementById('courseDetails').style.display = 'none';
+                });
+            }
+            
+            if (presentielRegistrationForm) {
+                presentielRegistrationForm.addEventListener('submit', handlePresentielRegistration);
+            }
+            
+            if (courseSelect) {
+                courseSelect.addEventListener('change', function() {
+                    const selectedCourseId = this.value;
+                    const courseDetails = document.getElementById('courseDetails');
+                    
+                    if (selectedCourseId) {
+                        const course = presentielCourses.find(c => c.id == selectedCourseId);
+                        if (course) {
+                            document.getElementById('selectedCourseName').textContent = course.name;
+                            document.getElementById('selectedCourseTeacher').textContent = course.teacher;
+                            document.getElementById('selectedCourseRoom').textContent = course.room;
+                            document.getElementById('selectedCourseSchedule').textContent = course.schedule;
+                            document.getElementById('selectedCoursePrice').textContent = course.price;
+                            document.getElementById('selectedCourseAvailable').textContent = `${course.capacity - course.enrolled} places`;
+                            courseDetails.style.display = 'block';
+                        }
+                    } else {
+                        courseDetails.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Déconnexion
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', handleLogout);
+            }
+            
+            // Fermer les modaux en cliquant à l'extérieur
+            window.addEventListener('click', function(event) {
+                if (event.target === learningModal) {
+                    closeLearningModalFunc();
+                }
+                if (event.target === presentielRegistrationModal) {
+                    presentielRegistrationModal.style.display = 'none';
+                    presentielRegistrationForm.reset();
+                    document.getElementById('courseDetails').style.display = 'none';
+                }
+            });
+        });
+
+        // Afficher une section spécifique
+        function showSection(sectionId) {
+            menuItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-target') === sectionId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === sectionId) {
+                    section.classList.add('active');
+                }
+            });
+        }
+
+        // Mettre à jour le tableau de bord
+        function updateDashboard() {
+            const enrolled = studentCourses.length;
+            const inProgress = studentCourses.filter(c => c.status === 'en cours').length;
+            const completed = studentCourses.filter(c => c.status === 'terminé').length;
+            
+            document.getElementById('enrolled-courses').textContent = enrolled;
+            document.getElementById('in-progress-courses').textContent = inProgress;
+            document.getElementById('completed-courses').textContent = completed;
+            
+            // Calculer la moyenne générale
+            const scores = studentResults.filter(r => r.score > 0).map(r => r.score);
+            const average = scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
+            document.getElementById('average-score').textContent = average > 0 ? average.toFixed(1) + '/10' : '0/10';
+            
+            // Afficher les cours actifs
+            renderCourseCards('#dashboard-courses', studentCourses.filter(c => c.status === 'en cours'));
+        }
+
+        // Afficher les cartes de cours
+        function renderCourseCards(selector, courses) {
+            const container = document.querySelector(selector);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            courses.forEach(course => {
+                const card = document.createElement('div');
+                card.className = 'my-course-card';
+                
+                // Déterminer le texte du bouton
+                const buttonText = course.progress === 0 ? 'Commencer' : 'Continuer';
+                const buttonIcon = course.progress === 0 ? 'fa-play' : 'fa-play';
+                
+                card.innerHTML = `
+                    <div class="my-course-header">
+                        <h3 class="my-course-title">${course.name}</h3>
+                        <div style="font-size: 14px; opacity: 0.9;">Niveau: ${course.currentLevel}</div>
+                    </div>
+                    <div class="my-course-content">
+                        <div class="course-progress">
+                            <div class="progress-label">
+                                <span>Progression</span>
+                                <span>${course.progress}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${course.progress}%;"></div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 10px;">
+                            Dernier accès: ${course.lastAccessed}
+                            ${course.finalExamCompleted ? `<span class="completion-badge">Examen: ${course.finalExamScore}%</span>` : ''}
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn btn-primary start-course-btn" data-course="${course.name}">
+                                <i class="fas ${buttonIcon}"></i> ${buttonText}
+                            </button>
+                            ${course.progress === 100 && !course.finalExamCompleted ? `
+                                <button class="final-exam-btn" onclick="startFinalExam('${course.name}')">
+                                    <i class="fas fa-graduation-cap"></i> Examen Final
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            // Ajouter les événements aux boutons
+            document.querySelectorAll('.start-course-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const courseName = this.getAttribute('data-course');
+                    openLearningModal(courseName, 'lesson');
+                });
+            });
+        }
+
+        // Démarrer l'examen final
+        function startFinalExam(courseName) {
+            openLearningModal(courseName, 'evaluation');
+        }
+
+        // Afficher mes cours avec filtre
+        function renderMyCourses(filter = 'all') {
+            let filteredCourses = studentCourses;
+            
+            if (filter === 'progress') {
+                filteredCourses = studentCourses.filter(c => c.status === 'en cours');
+            } else if (filter === 'completed') {
+                filteredCourses = studentCourses.filter(c => c.status === 'terminé');
+            }
+            
+            renderCourseCards('#my-courses-list', filteredCourses);
+        }
+
+        // Filtrer les cours
+        function filterCourses(filter) {
+            renderMyCourses(filter);
+        }
+
+        // Afficher les cours disponibles avec filtre
+        function renderAvailableCourses(filter = 'all') {
+            const container = document.getElementById('available-courses-list');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            let filteredCourses = availableCourses;
+            
+            if (filter !== 'all') {
+                filteredCourses = availableCourses.filter(course => course.language === filter);
+            }
+            
+            filteredCourses.forEach(course => {
+                const isEnrolled = studentCourses.some(c => c.name === course.name);
+                
+                const item = document.createElement('div');
+                item.className = 'course-item';
+                item.innerHTML = `
+                    <h3>${course.name}</h3>
+                    <p>${course.description}</p>
+                    <div class="course-details">
+                        <span><i class="far fa-clock"></i> ${course.duration}</span>
+                        <span><i class="fas fa-signal"></i> ${course.level}</span>
+                        <span><i class="fas fa-user"></i> ${course.instructor}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span style="font-weight: bold; color: var(--success-color);">${course.price}</span>
+                        <button class="btn ${isEnrolled ? 'btn-warning' : 'btn-success'} register-course-btn" 
+                                data-course-id="${course.id}" 
+                                data-course-name="${course.name}"
+                                ${isEnrolled ? 'disabled' : ''}>
+                            <i class="fas fa-${isEnrolled ? 'check' : 'user-plus'}"></i>
+                            ${isEnrolled ? 'Déjà inscrit' : "S'inscrire"}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            // Ajouter les événements aux boutons d'inscription
+            document.querySelectorAll('.register-course-btn:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const courseId = this.getAttribute('data-course-id');
+                    const courseName = this.getAttribute('data-course-name');
+                    registerToCourse(courseId, courseName);
+                });
+            });
+        }
+
+        // Filtrer les cours disponibles
+        function filterAvailableCourses(filter) {
+            renderAvailableCourses(filter);
+        }
+
+        // S'inscrire à un cours
+        function registerToCourse(courseId, courseName) {
+            if (studentCourses.some(c => c.name === courseName)) {
+                alert("Vous êtes déjà inscrit à ce cours!");
+                return;
+            }
+            
+            const courseInfo = availableCourses.find(c => c.id == courseId);
+            
+            studentCourses.push({
+                id: courseId,
+                name: courseName,
+                enrolled: true,
+                currentLevel: courseInfo ? courseInfo.level : "débutant",
+                progress: 0,
+                status: "en cours",
+                lastAccessed: new Date().toISOString().split('T')[0],
+                finalExamCompleted: false,
+                finalExamScore: 0,
+                language: courseInfo ? courseInfo.language : "Anglais",
+                lessonCompleted: false,
+                quizCompleted: false
+            });
+            
+            studentResults.push({
+                courseId: courseId,
+                courseName: courseName,
+                level: courseInfo ? courseInfo.level : "débutant",
+                score: 0,
+                status: "en cours",
+                progress: 0,
+                exercisesCompleted: 0,
+                totalExercises: 0,
+                finalExamScore: 0,
+                finalExamAnswers: [],
+                language: courseInfo ? courseInfo.language : "Anglais"
+            });
+            
+            updateDashboard();
+            renderMyCourses();
+            renderAvailableCourses();
+            renderResults();
+            
+            alert(`Félicitations ! Vous êtes maintenant inscrit au cours "${courseName}".`);
+        }
+
+        // Afficher les résultats
+        function renderResults() {
+            const completedExams = studentResults.filter(r => r.finalExamScore > 0);
+            const average = completedExams.length > 0 
+                ? completedExams.reduce((sum, result) => sum + result.finalExamScore, 0) / completedExams.length 
+                : 0;
+            document.getElementById('global-average').textContent = average.toFixed(1) + '%';
+            
+            const successRate = completedExams.length > 0 
+                ? Math.round((completedExams.filter(r => r.finalExamScore >= 70).length / completedExams.length) * 100)
+                : 0;
+            document.getElementById('success-rate').textContent = `${successRate}%`;
+            
+            const levelsCompleted = studentCourses.filter(c => c.finalExamCompleted && c.finalExamScore >= 70).length;
+            document.getElementById('levels-completed').textContent = levelsCompleted;
+            
+            // Calculer les heures d'étude
+            const hoursSpent = studentResults.reduce((sum, result) => sum + result.exercisesCompleted * 0.5, 0);
+            document.getElementById('hours-spent').textContent = Math.round(hoursSpent);
+            
+            const tbody = document.getElementById('results-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            studentResults.forEach(result => {
+                const course = studentCourses.find(c => c.name === result.courseName);
+                const examScore = course && course.finalExamCompleted ? `${course.finalExamScore}%` : 'Non noté';
+                const examColor = course && course.finalExamCompleted 
+                    ? (course.finalExamScore >= 70 ? 'var(--success-color)' : 'var(--accent-color)') 
+                    : '#666';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.courseName}</td>
+                    <td>${result.level}</td>
+                    <td>
+                        <span style="font-weight: bold; color: ${examColor}">
+                            ${examScore}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-indicator ${result.status}">
+                            ${result.status === 'terminé' ? 'Terminé' : 'En cours'}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 100px; height: 8px; background: #e0e0e0; border-radius: 4px;">
+                                <div style="height: 100%; width: ${result.progress}%; background: var(--success-color); border-radius: 4px;"></div>
+                            </div>
+                            <span>${result.progress}%</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Afficher les cours en présentiel
+        function renderPresentielCourses() {
+            const container = document.getElementById('presentiel-courses-list');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            presentielCourses.forEach(course => {
+                const isFull = course.enrolled >= course.capacity;
+                const availableSpots = course.capacity - course.enrolled;
+                
+                const courseCard = document.createElement('div');
+                courseCard.className = 'presentiel-course-card';
+                
+                courseCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h3>${course.name}</h3>
+                            <p style="color: #7f8c8d; margin-bottom: 15px;">${course.description}</p>
+                            
+                            <div class="course-meta">
+                                <div class="meta-item">
+                                    <strong>Professeur</strong>
+                                    <span>${course.teacher}</span>
+                                    <div style="font-size: 0.9rem; color: #7f8c8d;">${course.experience}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <strong>Salle</strong>
+                                    <span>${course.room}</span>
+                                    <div style="font-size: 0.9rem; color: #7f8c8d;">${course.location}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <strong>Horaires</strong>
+                                    <span>${course.schedule}</span>
+                                    <div style="font-size: 0.9rem; color: #7f8c8d;">Début: ${course.startDate}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <strong>Tarif</strong>
+                                    <span style="font-size: 1.2rem; color: var(--success-color); font-weight: 600;">${course.price}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="course-availability">
+                                <span class="availability-badge ${isFull ? 'full' : 'available'}">
+                                    ${course.enrolled}/${course.capacity} inscrits
+                                </span>
+                                <span style="color: ${isFull ? '#dc3545' : '#28a745'}; font-weight: 600;">
+                                    ${isFull ? 'COMPLET' : `${availableSpots} places disponibles`}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: right; margin-left: 20px;">
+                            <button class="btn btn-primary register-presentiel-btn" data-course-id="${course.id}" ${isFull ? 'disabled' : ''}>
+                                <i class="fas fa-user-plus"></i> S'inscrire
+                            </button>
+                            <button class="btn btn-outline-secondary details-presentiel-btn" style="margin-top: 10px; width: 100%;" data-course-id="${course.id}">
+                                <i class="fas fa-info-circle"></i> Détails
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(courseCard);
+            });
+            
+            // Ajouter les événements aux boutons d'inscription
+            document.querySelectorAll('.register-presentiel-btn:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const courseId = this.getAttribute('data-course-id');
+                    openPresentielRegistrationModal(courseId);
+                });
+            });
+            
+            // Ajouter les événements aux boutons de détails
+            document.querySelectorAll('.details-presentiel-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const courseId = this.getAttribute('data-course-id');
+                    showCourseDetails(courseId);
+                });
+            });
+        }
+
+        // Afficher les détails d'un cours
+        function showCourseDetails(courseId) {
+            const course = presentielCourses.find(c => c.id == courseId);
+            if (!course) return;
+            
+            alert(`Détails du cours: ${course.name}\n\n` +
+                  `Description: ${course.description}\n` +
+                  `Professeur: ${course.teacher} (${course.experience})\n` +
+                  `Salle: ${course.room} - ${course.location}\n` +
+                  `Horaires: ${course.schedule}\n` +
+                  `Date de début: ${course.startDate}\n` +
+                  `Niveau: ${course.level}\n` +
+                  `Tarif: ${course.price}\n` +
+                  `Inscrits: ${course.enrolled}/${course.capacity}`);
+        }
+
+        // Afficher les inscriptions en présentiel
+        function renderPresentielRegistrations() {
+            const tbody = document.getElementById('presentiel-registrations-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (presentielRegistrations.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                            <p>Aucune inscription en cours en présentiel</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            presentielRegistrations.forEach(registration => {
+                const course = presentielCourses.find(c => c.id == registration.courseId);
+                if (!course) return;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${course.name}</td>
+                    <td>${course.teacher}</td>
+                    <td>${course.room}</td>
+                    <td>${course.schedule}</td>
+                    <td>${course.price}</td>
+                    <td>${registration.registrationDate}</td>
+                    <td>
+                        <span class="payment-status ${registration.paymentStatus === 'Payé' ? 'payment-confirmed' : 'payment-pending'}">
+                            ${registration.paymentStatus} (${registration.paymentMethod})
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-outline-secondary btn-sm" title="Voir les détails" onclick="showRegistrationDetails(${registration.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm cancel-registration-btn" data-registration-id="${registration.id}" title="Annuler l'inscription" style="margin-left: 5px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // Ajouter les événements pour annuler les inscriptions
+            document.querySelectorAll('.cancel-registration-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const registrationId = this.getAttribute('data-registration-id');
+                    if (confirm("Êtes-vous sûr de vouloir annuler cette inscription ?")) {
+                        cancelRegistration(registrationId);
+                    }
+                });
+            });
+        }
+
+        // Afficher les détails d'une inscription
+        function showRegistrationDetails(registrationId) {
+            const registration = presentielRegistrations.find(r => r.id == registrationId);
+            if (!registration) return;
+            
+            const course = presentielCourses.find(c => c.id == registration.courseId);
+            if (!course) return;
+            
+            alert(`Détails de l'inscription:\n\n` +
+                  `Cours: ${course.name}\n` +
+                  `Étudiant: ${registration.studentName}\n` +
+                  `Email: ${registration.studentEmail}\n` +
+                  `Date d'inscription: ${registration.registrationDate}\n` +
+                  `Statut paiement: ${registration.paymentStatus}\n` +
+                  `Méthode de paiement: ${registration.paymentMethod}\n\n` +
+                  `Informations du cours:\n` +
+                  `Professeur: ${course.teacher}\n` +
+                  `Salle: ${course.room}\n` +
+                  `Horaires: ${course.schedule}\n` +
+                  `Tarif: ${course.price}`);
+        }
+
+        // Annuler une inscription
+        function cancelRegistration(registrationId) {
+            const registrationIndex = presentielRegistrations.findIndex(r => r.id == registrationId);
+            if (registrationIndex !== -1) {
+                // Récupérer le cours associé
+                const courseId = presentielRegistrations[registrationIndex].courseId;
+                const courseIndex = presentielCourses.findIndex(c => c.id == courseId);
+                
+                // Décrémenter le nombre d'inscrits
+                if (courseIndex !== -1) {
+                    presentielCourses[courseIndex].enrolled = Math.max(0, presentielCourses[courseIndex].enrolled - 1);
+                }
+                
+                // Supprimer l'inscription
+                presentielRegistrations.splice(registrationIndex, 1);
+                
+                // Mettre à jour l'affichage
+                renderPresentielCourses();
+                renderPresentielRegistrations();
+                
+                alert("Inscription annulée avec succès.");
+            }
+        }
+
+        // Ouvrir le modal d'inscription aux cours en présentiel
+        function openPresentielRegistrationModal(courseId) {
+            const courseSelect = document.getElementById('courseSelect');
+            const courseDetails = document.getElementById('courseDetails');
+            
+            // Si un courseId est spécifié, sélectionner ce cours
+            if (courseId && courseSelect) {
+                courseSelect.value = courseId;
+                const course = presentielCourses.find(c => c.id == courseId);
+                if (course) {
+                    document.getElementById('selectedCourseName').textContent = course.name;
+                    document.getElementById('selectedCourseTeacher').textContent = course.teacher;
+                    document.getElementById('selectedCourseRoom').textContent = course.room;
+                    document.getElementById('selectedCourseSchedule').textContent = course.schedule;
+                    document.getElementById('selectedCoursePrice').textContent = course.price;
+                    document.getElementById('selectedCourseAvailable').textContent = `${course.capacity - course.enrolled} places`;
+                    courseDetails.style.display = 'block';
+                }
+            } else {
+                // Réinitialiser le formulaire
+                if (courseSelect) courseSelect.value = '';
+                courseDetails.style.display = 'none';
+            }
+            
+            // Réinitialiser le formulaire
+            if (presentielRegistrationForm) {
+                presentielRegistrationForm.reset();
+            }
+            
+            // Ouvrir le modal
+            presentielRegistrationModal.style.display = 'flex';
+        }
+
+        // Gérer l'inscription aux cours en présentiel
+        function handlePresentielRegistration(event) {
+            event.preventDefault();
+            
+            // Récupérer les données du formulaire
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const courseSelect = document.getElementById('courseSelect');
+            const selectedCourseId = courseSelect.value;
+            
+            // Validation
+            if (!selectedCourseId) {
+                alert("Veuillez sélectionner un cours.");
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert("Les mots de passe ne correspondent pas.");
+                return;
+            }
+            
+            // Trouver le cours
+            const course = presentielCourses.find(c => c.id == selectedCourseId);
+            if (!course) {
+                alert("Cours non trouvé.");
+                return;
+            }
+            
+            // Vérifier s'il reste de la place
+            if (course.enrolled >= course.capacity) {
+                alert("Ce cours est complet. Veuillez choisir un autre cours.");
+                return;
+            }
+            
+            // Créer l'inscription
+            const newRegistration = {
+                id: Date.now(), // ID unique
+                courseId: course.id,
+                studentName: `${firstName} ${lastName}`,
+                studentEmail: email,
+                registrationDate: new Date().toLocaleDateString('fr-FR'),
+                paymentStatus: "En attente",
+                paymentMethod: "Au centre"
+            };
+            
+            // Ajouter l'inscription
+            presentielRegistrations.push(newRegistration);
+            
+            // Mettre à jour le nombre d'inscrits
+            course.enrolled += 1;
+            
+            // Mettre à jour l'affichage
+            renderPresentielCourses();
+            renderPresentielRegistrations();
+            
+            // Fermer le modal et réinitialiser le formulaire
+            presentielRegistrationModal.style.display = 'none';
+            presentielRegistrationForm.reset();
+            document.getElementById('courseDetails').style.display = 'none';
+            
+            // Afficher un message de succès
+            alert(`Félicitations ! Vous êtes inscrit au cours "${course.name}".\n\nInformations importantes:\n- Le paiement de ${course.price} doit être effectué au centre avant le début du cours.\n- Apportez une pièce d'identité lors de votre première séance.\n- Vous recevrez un email de confirmation.`);
+            
+            // Naviguer vers la section des inscriptions
+            showSection('my-presentiel-registrations');
+        }
+
+        // Gérer la déconnexion
+        function handleLogout() {
+            if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+                // Appeler le script de déconnexion
+                fetch('./logout.php', {
+                    method: 'POST',
+                    credentials: 'include'
+                })
+                .then(response => {
+                    // Rediriger vers la page d'accueil
+                    window.location.href = './index.php';
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la déconnexion:', error);
+                    // Rediriger quand même en cas d'erreur
+                    window.location.href = './index.php';
+                });
+            }
+        }
+
+        // Ouvrir le modal d'apprentissage
+        function openLearningModal(courseName, initialTab = 'lesson') {
+            currentCourse = courseName;
+            currentCourseData = studentCourses.find(c => c.name === courseName);
+            
+            // Vérifier si le cours a du contenu
+            if (!courseContent[courseName]) {
+                // Créer un contenu par défaut si le cours n'existe pas
+                courseContent[courseName] = {
+                    lesson: `
+                        <div class="lesson-section">
+                            <h4>Bienvenue au cours ${courseName}</h4>
+                            <p>Ce cours est en cours de développement. Le contenu sera disponible bientôt.</p>
+                        </div>
+                        <div class="lesson-completion">
+                            <h4>Vous avez terminé la leçon !</h4>
+                            <p>Bravo ! Vous avez complété toutes les leçons de ce module.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn btn-success" id="markLessonComplete">
+                                    <i class="fas fa-check-circle"></i> Marquer comme terminé
+                                </button>
+                                <button class="quiz-btn" id="goToQuiz">
+                                    <i class="fas fa-question-circle"></i> Passer au Quiz
+                                </button>
+                            </div>
+                        </div>
+                    `,
+                    quiz: [
+                        {
+                            question: "Question d'exemple pour " + courseName,
+                            options: ["Réponse A", "Réponse B", "Réponse C", "Réponse D"],
+                            correct: 0,
+                            explanation: "Explication de la réponse correcte."
+                        }
+                    ],
+                    evaluation: [
+                        {
+                            question: "Question d'évaluation pour " + courseName,
+                            options: ["Réponse A", "Réponse B", "Réponse C", "Réponse D"],
+                            correct: 0,
+                            explanation: "Explication de la réponse correcte."
+                        }
+                    ]
+                };
+            }
+            
+            document.getElementById('learningModalTitle').textContent = `Apprentissage - ${courseName}`;
+            
+            // Charger le contenu de la leçon
+            document.getElementById('lessonContent').innerHTML = courseContent[courseName].lesson;
+            
+            // Mettre à jour le titre et la description de l'évaluation
+            const evaluationTitle = document.getElementById('evaluationTitle');
+            const evaluationDescription = document.getElementById('evaluationDescription');
+            
+            if (currentCourseData && currentCourseData.progress === 100 && !currentCourseData.finalExamCompleted) {
+                evaluationTitle.textContent = "Évaluation Finale - Test de Niveau";
+                evaluationDescription.textContent = "Cette évaluation finale déterminera si vous avez acquis les compétences nécessaires pour valider ce niveau. Vous devez obtenir au moins 70% pour réussir.";
+            } else if (currentCourseData && currentCourseData.finalExamCompleted) {
+                evaluationTitle.textContent = "Évaluation Finale - Terminée";
+                evaluationDescription.textContent = `Vous avez déjà complété cette évaluation avec un score de ${currentCourseData.finalExamScore}%.`;
+            }
+            
+            // Afficher l'onglet initial
+            switchLearningTab(initialTab);
+            
+            // Ouvrir le modal
+            learningModal.style.display = 'flex';
+            
+            // Mettre à jour la date d'accès
+            if (currentCourseData) {
+                currentCourseData.lastAccessed = new Date().toISOString().split('T')[0];
+                updateDashboard();
+                renderMyCourses();
+            }
+            
+            // Ajouter les événements aux boutons de la leçon
+            setTimeout(() => {
+                const markLessonBtn = document.getElementById('markLessonComplete');
+                const goToQuizBtn = document.getElementById('goToQuiz');
+                
+                if (markLessonBtn) {
+                    markLessonBtn.addEventListener('click', markLessonComplete);
+                }
+                if (goToQuizBtn) {
+                    goToQuizBtn.addEventListener('click', goToQuiz);
+                }
+            }, 100);
+        }
+
+        // Fermer le modal d'apprentissage
+        function closeLearningModalFunc() {
+            learningModal.style.display = 'none';
+            currentCourse = null;
+            currentCourseData = null;
+            exerciseAnswers = [];
+            evaluationAnswers = [];
+        }
+
+        // Marquer la leçon comme terminée
+        function markLessonComplete() {
+            if (!currentCourseData) return;
+            
+            currentCourseData.lessonCompleted = true;
+            
+            // Augmenter la progression
+            const newProgress = Math.min(currentCourseData.progress + 30, 100);
+            updateCourseProgress(currentCourse, newProgress);
+            
+            alert("Leçon marquée comme terminée ! Vous pouvez maintenant passer au quiz.");
+            
+            // Recharger le modal pour mettre à jour l'affichage
+            openLearningModal(currentCourse, 'lesson');
+        }
+
+        // Aller au quiz
+        function goToQuiz() {
+            switchLearningTab('exercises');
+        }
+
+        // Changer d'onglet dans le modal
+        function switchLearningTab(tabName) {
+            currentTab = tabName;
+            
+            learningTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-tab') === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                if (content.id === `${tabName}-tab`) {
+                    content.classList.add('active');
+                }
+            });
+            
+            switch(tabName) {
+                case 'exercises':
+                    loadExercises();
+                    break;
+                case 'evaluation':
+                    loadEvaluation();
+                    break;
+                case 'evolution':
+                    loadEvolution();
+                    break;
+            }
+        }
+
+        // Charger les exercices
+        function loadExercises() {
+            if (!currentCourse || !courseContent[currentCourse]) return;
+            
+            const exercises = courseContent[currentCourse].quiz;
+            const container = document.getElementById('exercisesContent');
+            
+            container.innerHTML = '<h3 style="color: var(--secondary-color); margin-bottom: 15px;">Quiz de Compréhension</h3>';
+            
+            if (exercises.length === 0) {
+                container.innerHTML += '<p>Aucun exercice disponible pour ce cours.</p>';
+                return;
+            }
+            
+            container.innerHTML += `<p>Répondez aux ${exercises.length} questions pour vérifier votre compréhension du cours.</p>`;
+            
+            exercises.forEach((exercise, index) => {
+                const exerciseDiv = document.createElement('div');
+                exerciseDiv.className = 'exercise-item';
+                exerciseDiv.innerHTML = `
+                    <div class="exercise-question">${index + 1}. ${exercise.question}</div>
+                    <div class="exercise-options">
+                        ${exercise.options.map((option, optIndex) => `
+                            <div class="exercise-option" data-question="${index}" data-answer="${optIndex}">
+                                <input type="radio" name="exercise-${index}" id="ex-${index}-${optIndex}">
+                                <label for="ex-${index}-${optIndex}">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(exerciseDiv);
+            });
+            
+            // Ajouter le bouton de soumission des exercices
+            const submitButton = document.createElement('button');
+            submitButton.className = 'btn btn-primary';
+            submitButton.innerHTML = '<i class="fas fa-check"></i> Vérifier mes réponses';
+            submitButton.style.marginTop = '20px';
+            
+            submitButton.addEventListener('click', function() {
+                checkExercises(exercises);
+            });
+            
+            container.appendChild(submitButton);
+            
+            // Ajouter les événements aux options
+            document.querySelectorAll('.exercise-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const question = this.getAttribute('data-question');
+                    const answer = this.getAttribute('data-answer');
+                    
+                    const options = document.querySelectorAll(`.exercise-option[data-question="${question}"]`);
+                    options.forEach(opt => {
+                        opt.querySelector('input').checked = false;
+                        opt.style.backgroundColor = '';
+                    });
+                    
+                    this.querySelector('input').checked = true;
+                    this.style.backgroundColor = '#e3f2fd';
+                    
+                    exerciseAnswers[question] = parseInt(answer);
+                });
+            });
+        }
+
+        // Vérifier les exercices
+        function checkExercises(exercises) {
+            let score = 0;
+            const results = [];
+            
+            exercises.forEach((exercise, index) => {
+                const userAnswer = exerciseAnswers[index];
+                const isCorrect = userAnswer === exercise.correct;
+                
+                results.push({
+                    question: exercise.question,
+                    userAnswer: userAnswer !== undefined ? exercise.options[userAnswer] : "Non répondue",
+                    correctAnswer: exercise.options[exercise.correct],
+                    isCorrect: isCorrect,
+                    explanation: exercise.explanation
+                });
+                
+                if (isCorrect) score++;
+            });
+            
+            const percentage = Math.round((score / exercises.length) * 100);
+            
+            // Mettre à jour les résultats
+            if (currentCourseData) {
+                currentCourseData.quizCompleted = true;
+                
+                // Mettre à jour la progression après le quiz
+                if (percentage >= 70 && currentCourseData.progress < 100) {
+                    const newProgress = Math.min(currentCourseData.progress + 40, 100);
+                    updateCourseProgress(currentCourse, newProgress);
+                }
+                
+                // Mettre à jour les résultats de l'étudiant
+                const resultIndex = studentResults.findIndex(r => r.courseName === currentCourse);
+                if (resultIndex !== -1) {
+                    studentResults[resultIndex].exercisesCompleted = exercises.length;
+                    studentResults[resultIndex].totalExercises = exercises.length;
+                    studentResults[resultIndex].score = percentage / 10;
+                }
+            }
+            
+            // Afficher les résultats
+            showExerciseResults(score, exercises.length, percentage, results);
+        }
+
+        // Afficher les résultats des exercices
+        function showExerciseResults(score, total, percentage, results) {
+            const container = document.getElementById('exercisesContent');
+            
+            let resultsHTML = `
+                <div style="background: ${percentage >= 70 ? 'rgba(46, 204, 113, 0.1)' : 'rgba(231, 76, 60, 0.1)'}; 
+                          padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <h3 style="color: ${percentage >= 70 ? 'var(--success-color)' : 'var(--accent-color)'}; margin-bottom: 15px;">
+                        ${percentage >= 70 ? '🎉 Excellent !' : '📝 À revoir'}
+                    </h3>
+                    <p style="font-size: 18px; margin-bottom: 10px;">
+                        Score: <strong>${score}/${total}</strong> (${percentage}%)
+                    </p>
+                    <p>${percentage >= 70 ? 'Vous avez bien compris les leçons !' : 'Revoyez les points difficiles avant de continuer.'}</p>
+                </div>
+                
+                <h4 style="color: var(--secondary-color); margin-bottom: 15px;">Détail des réponses :</h4>
+            `;
+            
+            results.forEach((result, index) => {
+                resultsHTML += `
+                    <div class="question-result">
+                        <p><strong>Question ${index + 1}:</strong> ${result.question}</p>
+                        <p>Votre réponse: <span class="${result.isCorrect ? 'correct-answer' : 'incorrect-answer'}">${result.userAnswer}</span></p>
+                        ${!result.isCorrect ? `<p>Réponse correcte: <span class="correct-answer">${result.correctAnswer}</span></p>` : ''}
+                        <div class="result-explanation">
+                            <strong>Explication:</strong> ${result.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = resultsHTML;
+        }
+
+        // Charger l'évaluation
+        function loadEvaluation() {
+            if (!currentCourse || !courseContent[currentCourse]) return;
+            
+            const evaluation = courseContent[currentCourse].evaluation;
+            const container = document.getElementById('evaluationContent');
+            
+            if (currentCourseData && currentCourseData.finalExamCompleted) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 60px; color: var(--success-color); margin-bottom: 20px;">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h3 style="color: var(--secondary-color); margin-bottom: 15px;">Examen Final déjà complété</h3>
+                        <p>Vous avez déjà passé cet examen avec un score de <strong>${currentCourseData.finalExamScore}%</strong>.</p>
+                    </div>
+                `;
+                startEvaluationBtn.style.display = 'none';
+                submitEvaluationBtn.style.display = 'none';
+                return;
+            }
+            
+            if (currentCourseData && currentCourseData.progress < 100) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 60px; color: var(--warning-color); margin-bottom: 20px;">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h3 style="color: var(--secondary-color); margin-bottom: 15px;">Évaluation Finale non disponible</h3>
+                        <p>Vous devez compléter le cours à 100% avant de pouvoir passer l'évaluation finale.</p>
+                        <p>Votre progression actuelle: <strong>${currentCourseData.progress}%</strong></p>
+                        <button class="btn btn-primary" onclick="switchLearningTab('lesson')" style="margin-top: 20px;">
+                            <i class="fas fa-book"></i> Continuer la leçon
+                        </button>
+                    </div>
+                `;
+                startEvaluationBtn.style.display = 'none';
+                submitEvaluationBtn.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = `
+                <p style="margin-bottom: 20px;">Cette évaluation comprend ${evaluation.length} questions. Vous devez obtenir au moins 70% pour valider le niveau.</p>
+                <div id="evaluationQuestions"></div>
+                <div id="evaluationResult" style="display: none;"></div>
+            `;
+            
+            submitEvaluationBtn.style.display = 'none';
+            startEvaluationBtn.style.display = 'inline-block';
+        }
+
+        // Commencer l'évaluation
+        function startEvaluation() {
+            if (!currentCourse || !courseContent[currentCourse]) return;
+            
+            const evaluation = courseContent[currentCourse].evaluation;
+            const container = document.getElementById('evaluationQuestions');
+            
+            container.innerHTML = '';
+            
+            evaluation.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'exercise-item';
+                questionDiv.innerHTML = `
+                    <div class="exercise-question">${index + 1}. ${question.question}</div>
+                    <div class="exercise-options">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="exercise-option" data-eval-question="${index}" data-eval-answer="${optIndex}">
+                                <input type="radio" name="eval-${index}" id="eval-${index}-${optIndex}">
+                                <label for="eval-${index}-${optIndex}">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+            
+            // Ajouter les événements aux options
+            document.querySelectorAll('.exercise-option[data-eval-question]').forEach(option => {
+                option.addEventListener('click', function() {
+                    const question = this.getAttribute('data-eval-question');
+                    const answer = this.getAttribute('data-eval-answer');
+                    
+                    const options = document.querySelectorAll(`.exercise-option[data-eval-question="${question}"]`);
+                    options.forEach(opt => {
+                        opt.querySelector('input').checked = false;
+                        opt.style.backgroundColor = '';
+                    });
+                    
+                    this.querySelector('input').checked = true;
+                    this.style.backgroundColor = '#e3f2fd';
+                    
+                    evaluationAnswers[question] = parseInt(answer);
+                });
+            });
+            
+            startEvaluationBtn.style.display = 'none';
+            submitEvaluationBtn.style.display = 'inline-block';
+        }
+
+        // Soumettre l'évaluation
+        function submitEvaluation() {
+            if (!currentCourse || !courseContent[currentCourse]) return;
+            
+            const evaluation = courseContent[currentCourse].evaluation;
+            let score = 0;
+            const userAnswers = [];
+            
+            evaluation.forEach((question, index) => {
+                const userAnswer = evaluationAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                
+                userAnswers.push({
+                    questionIndex: index,
+                    question: question.question,
+                    userAnswer: userAnswer !== undefined ? userAnswer : null,
+                    userAnswerText: userAnswer !== undefined ? question.options[userAnswer] : "Non répondue",
+                    correctAnswer: question.correct,
+                    correctAnswerText: question.options[question.correct],
+                    isCorrect: isCorrect,
+                    explanation: question.explanation
+                });
+                
+                if (isCorrect) score++;
+            });
+            
+            const percentage = Math.round((score / evaluation.length) * 100);
+            const passed = percentage >= 70;
+            
+            const courseIndex = studentCourses.findIndex(c => c.name === currentCourse);
+            if (courseIndex !== -1) {
+                studentCourses[courseIndex].finalExamCompleted = true;
+                studentCourses[courseIndex].finalExamScore = percentage;
+                studentCourses[courseIndex].status = passed ? 'terminé' : 'en cours';
+            }
+            
+            const resultIndex = studentResults.findIndex(r => r.courseName === currentCourse);
+            if (resultIndex !== -1) {
+                studentResults[resultIndex].finalExamScore = percentage;
+                studentResults[resultIndex].finalExamAnswers = userAnswers;
+                studentResults[resultIndex].status = passed ? 'terminé' : 'en cours';
+                if (passed) {
+                    studentResults[resultIndex].progress = 100;
+                }
+            }
+            
+            showEvaluationResults(score, evaluation.length, percentage, passed, userAnswers);
+            
+            updateDashboard();
+            renderMyCourses();
+            renderResults();
+        }
+
+        // Afficher les résultats de l'évaluation
+        function showEvaluationResults(score, total, percentage, passed, userAnswers) {
+            const container = document.getElementById('evaluationResult');
+            container.style.display = 'block';
+            container.innerHTML = '';
+            
+            const header = document.createElement('div');
+            header.style.textAlign = 'center';
+            header.style.padding = '20px';
+            header.style.backgroundColor = passed ? 'rgba(46, 204, 113, 0.1)' : 'rgba(231, 76, 60, 0.1)';
+            header.style.borderRadius = '8px';
+            header.style.marginBottom = '20px';
+            
+            header.innerHTML = `
+                <h3 style="color: ${passed ? 'var(--success-color)' : 'var(--accent-color)'}; margin-bottom: 10px;">
+                    ${passed ? '🎉 Félicitations !' : '📝 Presque !'}
+                </h3>
+                <p style="font-size: 18px; margin-bottom: 10px;">
+                    Votre score: <strong>${score}/${total}</strong> (${percentage}%)
+                </p>
+                <p style="margin-bottom: 15px;">
+                    ${passed ? 'Vous avez validé ce niveau !' : 'Vous devez obtenir au moins 70% pour valider.'}
+                </p>
+            `;
+            
+            container.appendChild(header);
+            
+            const details = document.createElement('div');
+            details.className = 'evaluation-details';
+            details.innerHTML = '<h4 style="color: var(--secondary-color); margin-bottom: 15px;">Détail de vos réponses :</h4>';
+            
+            userAnswers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'question-result';
+                
+                answerDiv.innerHTML = `
+                    <p><strong>Question ${index + 1}:</strong> ${answer.question}</p>
+                    <p>Votre réponse: <span class="${answer.isCorrect ? 'correct-answer' : 'incorrect-answer'}">${answer.userAnswerText}</span></p>
+                    ${!answer.isCorrect ? `<p>Réponse correcte: <span class="correct-answer">${answer.correctAnswerText}</span></p>` : ''}
+                    <div class="result-explanation">
+                        <strong>Explication:</strong> ${answer.explanation}
+                    </div>
+                `;
+                
+                details.appendChild(answerDiv);
+            });
+            
+            container.appendChild(details);
+            
+            if (passed) {
+                const currentCourseObj = availableCourses.find(c => c.name === currentCourse);
+                if (currentCourseObj && currentCourseObj.nextLevelId) {
+                    const nextCourse = availableCourses.find(c => c.id === currentCourseObj.nextLevelId);
+                    if (nextCourse) {
+                        const nextLevelBtn = document.createElement('button');
+                        nextLevelBtn.className = 'btn btn-success next-level-btn';
+                        nextLevelBtn.innerHTML = `<i class="fas fa-arrow-up"></i> Passer au niveau supérieur: ${nextCourse.name}`;
+                        
+                        nextLevelBtn.addEventListener('click', function() {
+                            registerToCourse(nextCourse.id, nextCourse.name);
+                            closeLearningModalFunc();
+                            setTimeout(() => {
+                                openLearningModal(nextCourse.name, 'lesson');
+                            }, 500);
+                        });
+                        
+                        container.appendChild(nextLevelBtn);
+                    }
+                }
+            }
+            
+            document.getElementById('evaluationQuestions').style.display = 'none';
+            submitEvaluationBtn.style.display = 'none';
+        }
+
+        // Charger l'évolution
+        function loadEvolution() {
+            if (!currentCourse) return;
+            
+            const result = studentResults.find(r => r.courseName === currentCourse);
+            const course = studentCourses.find(c => c.name === currentCourse);
+            const container = document.getElementById('evolutionContent');
+            
+            if (!result) {
+                container.innerHTML = '<p>Aucune donnée d\'évolution disponible pour ce cours.</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <h3 style="color: var(--secondary-color); margin-bottom: 15px;">Mon Évolution - ${currentCourse}</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: bold; color: var(--primary-color);">${result.score.toFixed(1)}/10</div>
+                        <div style="color: #7f8c8d;">Note moyenne exercices</div>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: bold; color: var(--success-color);">${result.progress}%</div>
+                        <div style="color: #7f8c8d;">Progression</div>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 32px; font-weight: bold; color: var(--warning-color);">${result.exercisesCompleted}/${result.totalExercises}</div>
+                        <div style="color: #7f8c8d;">Exercices complétés</div>
+                    </div>
+                    
+                    ${course.finalExamCompleted ? `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 32px; font-weight: bold; color: ${course.finalExamScore >= 70 ? 'var(--success-color)' : 'var(--accent-color)'};">${course.finalExamScore}%</div>
+                            <div style="color: #7f8c8d;">Examen final</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Mettre à jour la progression d'un cours
+        function updateCourseProgress(courseName, newProgress) {
+            const courseIndex = studentCourses.findIndex(c => c.name === courseName);
+            if (courseIndex !== -1) {
+                studentCourses[courseIndex].progress = newProgress;
+                studentCourses[courseIndex].lastAccessed = new Date().toISOString().split('T')[0];
+            }
+            
+            const resultIndex = studentResults.findIndex(r => r.courseName === courseName);
+            if (resultIndex !== -1) {
+                studentResults[resultIndex].progress = newProgress;
+            }
+            
+            updateDashboard();
+            renderMyCourses();
+            renderResults();
+        }
+    </script>
+</body>
+</html>

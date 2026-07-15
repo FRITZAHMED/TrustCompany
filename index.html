@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Educator - Cours en ligne et Éducation</title>
+
+  <!--
+    - custom css link
+  -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/media_queries.css">
+  <link rel="stylesheet" href="css/animation.css">
+
+  <!--
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700;800;900&family=Roboto:wght@400;500&display=swap"
+    rel="stylesheet">
+
+</head>
+
+<body>
+
+  <!--
+    - main container
+  -->
+
+  <div class="container">
+
+    <!--
+      - #HEADER
+    -->
+
+    <header>
+
+      <nav class="navbar">
+
+        <div class="big" style="display: columns: flex;; justify-content:space-between; gap: 20px;">
+          <div class="navbar-brand">
+          <img src="./assets/images/Logo1.jpeg" style="height: 50px; width: 50px; object-fit: contain;" alt="Marelle Logo">
+        </div>
+        <div class="nam">
+          <strong style="color: #0056b3; font-size: 20px; font-weight: bold;">Educator</strong>
+        </div>
+        </div>
+
+        <ul class="navbar-nav">
+
+          <li class="nav-item">
+            <a href="#home">Accueil</a>
+          </li>
+          <li class="nav-item">
+            <a href="#about">À propos</a>
+          </li>
+          <li class="nav-item">
+            <a href="#course">Cours</a>
+          </li>
+          <li class="nav-item">
+            <a href="#blog">Blog</a>
+          </li>
+          <li class="nav-item">
+            <a href="#contact">Nous contacter</a>
+          </li>
+
+        </ul>
+
+        <div class="header-btns" style="display: flex;" justtify-content="space-around";>
+          <a href="register.php" class="btn btn-secondary" id="btn-register">
+            <p class="btn-text">S'inscrire</p>
+            <span class="square"></span>
+          </a>
+
+          <a href="login_alt.php" class="btn btn-primary">
+            <p class="btn-text">Se connecter</p>
+            <span class="square"></span>
+          </a>
+        </div>
+
+        <button class="nav-toggle-btn">
+          <span class="one"></span>
+          <span class="two"></span>
+          <span class="three"></span>
+        </button>
+
+      </nav>
+
+    </header>
+
+
+
+
+
+    <main>
+
+      <!--
+        - #HOME SECTION
+      -->
+
+      <section class="home" id="home">
+
+        <div class="deco-shape shape-1">
+          <img src="./assets/images/shape-1.png" alt="art shape" width="70">
+        </div>
+        <div class="deco-shape shape-2">
+          <img src="./assets/images/shape-2.png" alt="art shape" width="55">
+        </div>
+        <div class="deco-shape shape-3">
+          <img src="./assets/images/shape-3.png" alt="art shape" width="120">
+        </div>
+        <div class="deco-shape shape-4">
+          <img src="./assets/images/shape-4.png" alt="art shape" width="30">
+        </div>
+
+        <div class="home-left">
+
+          <p class="section-subtitle">Bienvenue au Coaching en ligne</p>
+
+          <h1 class="main-heading">
+            Recevez des cours du meilleur
+            <span class="underline-img">Instructeur <img src="./assets/images/banner-line.png" alt="line"></span>
+          </h1>
+
+          <p class="section-text">
+            Accédez à des cours de qualité supérieure avec les meilleurs instructeurs du secteur. Développez vos compétences et progressez à votre rythme.
+          </p>
+
+          <div class="home-btn-group">
+            <button class="btn btn-primary">
+              <p class="btn-text">Explorer les cours</p>
+              <span class="square"></span>
+            </button>
+
+            <button class="btn btn-secondary">
+              <p class="btn-text">Nous contacter</p>
+              <span class="square"></span>
+            </button>
+          </div>
+
+        </div>
+
+        <div class="home-right">
+
+          <div class="img-box">
+
+            <img src="./assets/images/banner-img-bg.png" alt="colorful background shape" class="background-shape">
+            <img src="./assets/images/banner-img.png" alt="banner image" class="banner-img">
+
+            <img src="./assets/images/banner-aliment-icon-1.png" alt="" class="icon-1 smooth-zigzag-anim-1" width="250">
+            <img src="./assets/images/banner-aliment-icon-2.png" alt="" class="icon-2 smooth-zigzag-anim-2" width="240">
+            <img src="./assets/images/banner-aliment-icon-3.png" alt="" class="icon-3 smooth-zigzag-anim-3" width="195">
+            <img src="./assets/images/banner-aliment-icon-4.png" alt="" class="icon-4 drop-anim">
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #COURSE CATEGORY SECTION
+      -->
+
+      <section class="category">
+
+        <p class="section-subtitle">Catégories de cours</p>
+
+        <h2 class="section-title">Explorez les cours populaires</h2>
+
+        <ul class="course-item-group">
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-1.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-1-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Apprendre la science des données</a>
+              </h3>
+
+              <p class="category-subtitle">Les données, c'est tout</p>
+            </div>
+
+          </li>
+
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-2.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-2-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Stratégie commerciale</a>
+              </h3>
+
+              <p class="category-subtitle">Améliorez votre entreprise</p>
+            </div>
+
+          </li>
+
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-3.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-3-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Apprendre l'art et le design</a>
+              </h3>
+
+              <p class="category-subtitle">Amusant et stimulant</p>
+            </div>
+
+          </li>
+
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-4.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-4-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Apprendre le mode de vie</a>
+              </h3>
+
+              <p class="category-subtitle">Nouvelles compétences, nouveau vous</p>
+            </div>
+
+          </li>
+
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-5.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-5-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Apprendre le marketing</a>
+              </h3>
+
+              <p class="category-subtitle">Améliorez votre entreprise</p>
+            </div>
+
+          </li>
+
+
+          <li class="course-category-item">
+
+            <div class="wrapper">
+              <img src="./assets/images/course-category-icon-6.png" alt="category icon" class="category-icon default">
+
+              <img src="./assets/images/course-category-icon-6-w.png" alt="category icon white"
+                class="category-icon hover">
+            </div>
+
+            <div class="course-category-content">
+              <h3 class="category-title">
+                <a href="#">Apprendre la finance</a>
+              </h3>
+
+              <p class="category-subtitle">Amusant et stimulant</p>
+            </div>
+
+          </li>
+
+        </ul>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #ABOUT SECTION
+      -->
+
+      <section class="about" id="about">
+
+        <div class="about-left">
+
+          <div class="img-box">
+            <img src="./assets/images/about-img-bg.png" alt="about bg" class="about-bg">
+
+            <img src="./assets/images/about-img.png" alt="about person" class="about-img">
+
+            <img src="./assets/images/banner-aliment-icon-1.png" alt="" class="icon-1 smooth-zigzag-anim-1" width="250">
+            <img src="./assets/images/banner-aliment-icon-3.png" alt="" class="icon-2 smooth-zigzag-anim-3" width="195">
+          </div>
+
+        </div>
+
+        <div class="about-right">
+
+          <p class="section-subtitle">À propos</p>
+
+          <h2 class="section-title">Nous avons la meilleure éducation en ligne</h2>
+
+          <p class="section-text">
+            Nous offrons des cours de haute qualité conçus par des experts de l'industrie. Notre plateforme combine technologie innovante et méthodes d'enseignement efficaces pour vous aider à atteindre vos objectifs.
+          </p>
+
+          <ul class="about-ul">
+
+            <li>
+              <ion-icon name="checkmark-circle"></ion-icon>
+              <p>Accès illimité à tous les cours et ressources pédagogiques.</p>
+            </li>
+
+            <li>
+              <ion-icon name="checkmark-circle"></ion-icon>
+              <p>Certificats reconnus à l'issue de chaque formation.</p>
+            </li>
+
+            <li>
+              <ion-icon name="checkmark-circle"></ion-icon>
+              <p>Support client disponible 24/7 pour vous aider.</p>
+            </li>
+
+          </ul>
+
+          <button class="btn btn-primary">
+            <p class="btn-text">En savoir plus</p>
+            <span class="square"></span>
+          </button>
+
+            <button class="btn btn-secondary" id="btn-dashboard-students">
+              <p class="btn-text">Dashboard Étudiants</p>
+              <span class="square"></span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #COURSE SECTION
+      -->
+
+      <section class="course" id="course">
+
+        <p class="section-subtitle">Nos cours en ligne</p>
+
+        <h2 class="section-title">Trouvez le cours en ligne parfait pour vous</h2>
+
+        <div class="course-grid">
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-1.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Business</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Devenir responsable produit et acquérir des compétences.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>5.0 (2k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$50.00</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>600k</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-2.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Affaires</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Mode et luxe dans un monde en mutation.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>4.7 (5k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$80.00</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>545k</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-3.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Affaires</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Apprendre à écrire comme un professionnel.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>4.1 (3k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$29.90</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>317k</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-4.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Affaires</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Améliorer l'accessibilité de votre contenu.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>4.8 (3.9k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$49.90</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>891k</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-5.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Affaires</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Maîtriser les requêtes en peu de temps.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>3.8 (1k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$89.00</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>204k</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="course-card">
+
+            <div class="course-banner">
+              <img src="./assets/images/course-6.jpg" alt="course banner">
+
+              <div class="course-tag-box">
+                <a href="#" class="badge-tag orange">Affaires</a>
+                <a href="#" class="badge-tag blue">Marketing</a>
+              </div>
+            </div>
+
+            <div class="course-content">
+
+              <h3 class="card-title">
+                <a href="#">Cours analyste Business Intelligence 2022.</a>
+              </h3>
+
+              <div class="wrapper border-bottom">
+
+                <div class="author">
+                  <img src="./assets/images/course-instructor-img.jpg" alt="course instructor image" class="author-img">
+
+                  <a href="#" class="author-name">Lillian Wals</a>
+                </div>
+
+                <div class="rating">
+                  <ion-icon name="star"></ion-icon>
+                  <p>4.9 (23k)</p>
+                </div>
+
+              </div>
+
+              <div class="wrapper">
+                <div class="course-price">$199.00</div>
+
+                <div class="enrolled">
+                  <div class="icon-user">
+                    <img src="./assets/images/student-icon.png" alt="user icon">
+                  </div>
+
+                  <p>1.3M</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <button class="btn btn-primary">
+          <p class="btn-text">Voir tous les cours</p>
+          <span class="square"></span>
+        </button>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #EVENT SECTION
+      -->
+
+      <section class="event">
+
+        <div class="event-left">
+
+          <div class="event-banner">
+            <img src="./assets/images/event-img.jpg" alt="event banner" class="banner-img">
+          </div>
+
+          <button class="play smooth-zigzag-anim-1">
+            <div class="play-icon pulse-anim">
+              <ion-icon name="play-circle"></ion-icon>
+            </div>
+
+            <p>Regardez-nous !</p>
+          </button>
+
+        </div>
+
+        <div class="event-right">
+
+          <p class="section-subtitle">Nos événements</p>
+
+          <h2 class="section-title">Participez à nos prochains événements</h2>
+
+          <div class="event-card-group">
+
+            <div class="event-card">
+
+              <div class="content-left">
+                <p class="day">28</p>
+                <p class="month">Feb, 2022</p>
+              </div>
+
+              <div class="content-right">
+                <div class="schedule">
+                  <p class="time">10h30 à 14h30</p>
+                  <p class="place">Pologne</p>
+                </div>
+
+                <a href="#" class="event-name">Ateliers créativité commerciale</a>
+              </div>
+
+            </div>
+
+            <div class="event-card">
+
+              <div class="content-left">
+                <p class="day">15</p>
+                <p class="month">Mar, 2022</p>
+              </div>
+
+              <div class="content-right">
+                <div class="schedule">
+                  <p class="time">10h30 à 14h30</p>
+                  <p class="place">Pologne</p>
+                </div>
+
+                <a href="#" class="event-name">Performance de rue : Appel pour l'art.</a>
+              </div>
+
+            </div>
+
+            <div class="event-card">
+
+              <div class="content-left">
+                <p class="day">20</p>
+                <p class="month">May, 2022</p>
+              </div>
+
+              <div class="content-right">
+                <div class="schedule">
+                  <p class="time">10h30 à 14h30</p>
+                  <p class="place">Pologne</p>
+                </div>
+
+                <a href="#" class="event-name">Conférence de transformation numérique</a>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #FEATURES SECTION
+      -->
+
+      <section class="features">
+
+        <div class="features-left">
+
+          <p class="section-subtitle">Fonctionnalités principales</p>
+
+          <h2 class="section-title">Découvrez nos objectifs</h2>
+
+          <ul>
+
+            <li class="features-item">
+              <div class="item-icon-box blue">
+                <img src="./assets/images/feature-icon-1.png" alt="feature icon">
+              </div>
+
+              <div class="wrapper">
+
+                <h3 class="item-title">Vie étudiante</h3>
+
+                <p class="item-text">Nous créons un environnement d'apprentissage favorable où vous pouvez développer vos compétences et votre confiance.</p>
+
+              </div>
+            </li>
+
+            <li class="features-item">
+              <div class="item-icon-box pink">
+                <img src="./assets/images/feature-icon-2.png" alt="feature icon">
+              </div>
+
+              <div class="wrapper">
+
+                <h3 class="item-title">Meilleure classe en ligne</h3>
+
+                <p class="item-text">Nos classes sont animées par les meilleurs instructeurs avec des contenus à jour et pertinents.</p>
+
+              </div>
+            </li>
+
+            <li class="features-item">
+              <div class="item-icon-box purple">
+                <img src="./assets/images/feature-icon-3.png" alt="feature icon">
+              </div>
+
+              <div class="wrapper">
+
+                <h3 class="item-title">Programme 24h/24, 7j/7</h3>
+
+                <p class="item-text">Apprenez à votre propre rythme, n'importe où, n'importe quand avec un accès illimité.</p>
+
+              </div>
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="features-right">
+          <img src="./assets/images/coure-features-img.jpg" alt="core features image">
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #INSTRUCTOR SECTION
+      -->
+
+      <section class="instructor">
+
+        <p class="section-subtitle">Meilleur Coach</p>
+
+        <h2 class="section-title">Nos instructeurs experts</h2>
+
+        <div class="instructor-grid">
+
+          <div class="instructor-card">
+
+            <div class="instructor-img-box">
+              <img src="./assets/images/instructor-1.jpg" alt="instructor louis sullivan">
+
+              <div class="social-link">
+                <a href="#" class="facebook">
+                  <ion-icon name="logo-facebook"></ion-icon>
+                </a>
+
+                <a href="#" class="instagram">
+                  <ion-icon name="logo-instagram"></ion-icon>
+                </a>
+
+                <a href="#" class="twitter">
+                  <ion-icon name="logo-twitter"></ion-icon>
+                </a>
+              </div>
+            </div>
+
+            <h4 class="instructor-name">Louis Sullivan</h4>
+
+            <p class="instructor-title">Instructor</p>
+
+          </div>
+
+          <div class="instructor-card">
+
+            <div class="instructor-img-box">
+              <img src="./assets/images/instructor-2.jpg" alt="instructor camden david">
+
+              <div class="social-link">
+                <a href="#" class="facebook">
+                  <ion-icon name="logo-facebook"></ion-icon>
+                </a>
+
+                <a href="#" class="instagram">
+                  <ion-icon name="logo-instagram"></ion-icon>
+                </a>
+
+                <a href="#" class="twitter">
+                  <ion-icon name="logo-twitter"></ion-icon>
+                </a>
+              </div>
+            </div>
+
+            <h4 class="instructor-name">Camden David</h4>
+
+            <p class="instructor-title">Instructeur</p>
+
+          </div>
+
+          <div class="instructor-card">
+
+            <div class="instructor-img-box">
+              <img src="./assets/images/instructor-3.jpg" alt="instructor fiona dean">
+
+              <div class="social-link">
+                <a href="#" class="facebook">
+                  <ion-icon name="logo-facebook"></ion-icon>
+                </a>
+
+                <a href="#" class="instagram">
+                  <ion-icon name="logo-instagram"></ion-icon>
+                </a>
+
+                <a href="#" class="twitter">
+                  <ion-icon name="logo-twitter"></ion-icon>
+                </a>
+              </div>
+            </div>
+
+            <h4 class="instructor-name">Fiona Dean</h4>
+
+            <p class="instructor-title">Instructeur</p>
+
+          </div>
+
+          <div class="instructor-card">
+
+            <div class="instructor-img-box">
+              <img src="./assets/images/instructor-4.jpg" alt="instructor cherish sosa">
+
+              <div class="social-link">
+                <a href="#" class="facebook">
+                  <ion-icon name="logo-facebook"></ion-icon>
+                </a>
+
+                <a href="#" class="instagram">
+                  <ion-icon name="logo-instagram"></ion-icon>
+                </a>
+
+                <a href="#" class="twitter">
+                  <ion-icon name="logo-twitter"></ion-icon>
+                </a>
+              </div>
+            </div>
+
+            <h4 class="instructor-name">Cherish Sosa</h4>
+
+            <p class="instructor-title">Instructeur</p>
+
+          </div>
+
+        </div>
+
+        <button class="btn btn-primary" id="btn-dashboard-teacher" style="margin-top: 40px; display: block; margin-left: auto; margin-right: auto;">
+          <p class="btn-text">Dashboard Enseignant</p>
+          <span class="square"></span>
+        </button>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #TESTIMONIALS
+      -->
+
+      <section class="testimonials">
+
+        <div class="testimonials-left">
+
+          <p class="section-subtitle">Témoignages</p>
+
+          <h2 class="section-title">Ce que nos clients disent de nous</h2>
+
+          <p class="section-text">
+            Nos étudiants sont notre plus grande source de fierté. Leur réussite et leur satisfaction sont le reflet de la qualité de notre plateforme et de nos instructeurs exceptionnels.
+          </p>
+
+        </div>
+
+        <div class="testimonials-right">
+
+          <div class="testimonials-card">
+            <img src="./assets/images/quote.png" alt="quote icon" class="quote-img">
+
+            <p class="testimonials-text">
+              "Les cours offerts sur cette plateforme sont exceptionnels. Les instructeurs sont compétents et passionnés. J'ai considérablement amélioré mes compétences et j'ai pu obtenir un meilleur poste. Je recommande vivement!"
+            </p>
+
+            <div class="testimonials-client">
+
+              <div class="client-img-box">
+                <img src="./assets/images/client.jpg" alt="client christine rose">
+              </div>
+
+              <div class="client-detail">
+                <h4 class="client-name">Christine Rose</h4>
+
+                <p class="client-title">Client</p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #BLOG
+      -->
+
+      <section class="blog" id="blog">
+
+        <p class="section-subtitle">Notre blog</p>
+
+        <h2 class="section-title">Derniers articles et actualités</h2>
+
+        <div class="blog-grid">
+
+          <div class="blog-card">
+
+            <div class="blog-banner-box">
+              <img src="./assets/images/blog-1.jpg" alt="blog banner">
+            </div>
+
+            <div class="blog-content">
+
+              <h3 class="blog-title">
+                <a href="#">Découvrez les dernières tendances en ligne.</a>
+              </h3>
+
+              <div class="wrapper">
+
+                <div class="blog-publish-date">
+                  <img src="./assets/images/calendar.png" alt="calendar icon">
+
+                  <a href="#">07 jan 2022</a>
+                </div>
+
+                <div class="blog-comment">
+                  <img src="./assets/images/comment.png" alt="comment icon">
+
+                  <a href="#">3 commentaires</a>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="blog-card">
+
+            <div class="blog-banner-box">
+              <img src="./assets/images/blog-2.jpg" alt="blog banner">
+            </div>
+
+            <div class="blog-content">
+
+              <h3 class="blog-title">
+                <a href="#">Conseils pour réussir vos études en ligne.</a>
+              </h3>
+
+              <div class="wrapper">
+
+                <div class="blog-publish-date">
+                  <img src="./assets/images/calendar.png" alt="calendar icon">
+
+                  <a href="#">04 jan 2022</a>
+                </div>
+
+                <div class="blog-comment">
+                  <img src="./assets/images/comment.png" alt="comment icon">
+
+                  <a href="#">10 commentaires</a>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="blog-card">
+
+            <div class="blog-banner-box">
+              <img src="./assets/images/blog-3.jpg" alt="blog banner">
+            </div>
+
+            <div class="blog-content">
+
+              <h3 class="blog-title">
+                <a href="#">Comment choisir le bon cours pour vous.</a>
+              </h3>
+
+              <div class="wrapper">
+
+                <div class="blog-publish-date">
+                  <img src="./assets/images/calendar.png" alt="calendar icon">
+
+                  <a href="#">01 jan 2022</a>
+                </div>
+
+                <div class="blog-comment">
+                  <img src="./assets/images/comment.png" alt="comment icon">
+
+                  <a href="#">5 commentaires</a>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+
+      <!--
+        - #CONTACT
+      -->
+
+      <section class="contact">
+
+        <div class="contact-card" id="contact">
+          <img src="./assets/images/cta-bg-img.png" alt="shape" class="contact-card-bg">
+
+          <h2>Commencez vos meilleurs cours en ligne avec nous</h2>
+
+          <button class="btn btn-primary">
+            <p class="btn-text">Nous contacter</p>
+            <span class="square"></span>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+
+
+
+
+    <!--
+      - #FOOTER
+    -->
+
+    <footer>
+
+      <div class="footer-grid">
+
+        <div class="grid-item">
+
+          <div class="footer-logo">
+            <img src="./assets/images/logo-footer.png" alt="educator logo white">
+          </div>
+
+          <p class="footer-text">
+            Educator est une plateforme d'apprentissage en ligne leader qui offre des cours de qualité, des instructeurs expérimentés et une communauté d'apprenants dynamique.
+          </p>
+
+          <div class="social-link">
+            <a href="#">
+              <ion-icon name="logo-facebook"></ion-icon>
+            </a>
+            <a href="#">
+              <ion-icon name="logo-instagram"></ion-icon>
+            </a>
+            <a href="#">
+              <ion-icon name="logo-twitter"></ion-icon>
+            </a>
+            <a href="#">
+              <ion-icon name="logo-youtube"></ion-icon>
+            </a>
+          </div>
+
+        </div>
+
+        <ul class="grid-item">
+
+          <h4 class="item-heading">Nos liens</h4>
+
+          <li class="list-item">
+            <a href="#home">Accueil</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#about">À propos</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#course">Cours</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#blog">Blog</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#contact">Nous contacter</a>
+          </li>
+
+        </ul>
+
+        <ul class="grid-item">
+
+          <h4 class="item-heading">Autres liens</h4>
+
+          <li class="list-item">
+            <a href="#">Instructeur</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#">FAQ</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#">Événement</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#">Politique de confidentialité</a>
+          </li>
+
+          <li class="list-item">
+            <a href="#">Conditions d'utilisation</a>
+          </li>
+
+        </ul>
+
+        <div class="grid-item">
+
+          <h4 class="item-heading">S'abonner maintenant</h4>
+
+          <div class="wrapper">
+            <input type="text" name="subscribe" placeholder="Adresse e-mail">
+            
+            <button class="send-btn">
+              <ion-icon name="paper-plane"></ion-icon>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <p class="copyright">
+        Droits d'auteur © 2022 <a href="#">coding team</a>. Tous les droits réservés.
+      </p>
+
+    </footer>
+
+  </div>
+
+
+
+
+
+  <!--
+    - custom js link
+  -->
+  <script src="./assets/js/script.js"></script>
+
+  <!--
+    - Dashboard redirection script
+  -->
+  <script>
+    // Redirection Dashboard Étudiants
+    document.getElementById('btn-dashboard-students').addEventListener('click', function(e) {
+      e.preventDefault();
+      // Envoi une requête AJAX pour vérifier la session avant de rediriger
+      fetch('./backend/check_session.php?role=student', {
+        method: 'GET',
+        credentials: 'include'
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.authenticated) {
+          window.location.href = './backend/dashboard_student.php';
+        } else {
+          alert('Veuillez vous connecter d\'abord');
+          window.location.href = './login.php';
+        }
+      })
+      .catch(error => {
+        console.error('Erreur:', error);
+        window.location.href = './backend/dashboard_student.php';
+      });
+    });
+
+    // Redirection Dashboard Enseignant
+    document.getElementById('btn-dashboard-teacher').addEventListener('click', function(e) {
+      e.preventDefault();
+      // Envoi une requête AJAX pour vérifier la session avant de rediriger
+      fetch('./backend/check_session.php?role=teacher', {
+        method: 'GET',
+        credentials: 'include'
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.authenticated) {
+          window.location.href = './backend/dashboard_teacher.php';
+        } else {
+          alert('Veuillez vous connecter d\'abord');
+          window.location.href = './login.php';
+        }
+      })
+      .catch(error => {
+        console.error('Erreur:', error);
+        window.location.href = './backend/dashboard_teacher.php';
+      });
+    });
+  </script>
+
+  <!--
+    - ionicon link
+  -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>
